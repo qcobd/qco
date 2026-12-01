@@ -17,6 +17,12 @@ service cloud.firestore {
   }
   match /quizzes/{quizId}{allow read: if isAdmin() || (signedIn() && resource.data.published==true);allow create,update,delete: if isAdmin();}
   match /quizKeys/{quizId}{allow read,write: if isAdmin();}
+  match /quizRegistrationEmailLogs/{logId}{
+   allow create: if signedIn() && logId == request.auth.uid + "_" + request.resource.data.quizId && request.resource.data.uid == request.auth.uid && request.resource.data.email == request.auth.token.email && request.resource.data.status == "pending" && request.resource.data.keys().hasOnly(["uid","quizId","email","status","createdAt"]);
+   allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+   allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid && request.resource.data.quizId == resource.data.quizId && request.resource.data.email == resource.data.email && resource.data.status == "pending" && request.resource.data.status in ["sent","failed","not_configured"] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","sentAt","updatedAt","error"]);
+   allow delete: if isAdmin();
+  }
   match /submissions/{submissionId}{
    allow read: if isAdmin() || (signedIn() && resource.data.uid==request.auth.uid);
    allow create: if signedIn() && submissionId==request.auth.uid+"_"+request.resource.data.quizId && exists(/databases/$(database)/documents/quizzes/$(request.resource.data.quizId)) && get(/databases/$(database)/documents/quizzes/$(request.resource.data.quizId)).data.published==true && request.resource.data.uid==request.auth.uid && request.resource.data.status=='in_progress' && request.resource.data.keys().hasOnly(['uid','quizId','quizTitle','status','startedAt','durationMinutes','questionCount','createdAt']) && request.resource.data.durationMinutes>=1 && request.resource.data.durationMinutes<=240 && request.resource.data.questionCount>=1;
