@@ -36,6 +36,27 @@ service cloud.firestore {
    allow create: if isAdmin() && request.resource.data.keys().hasOnly(['certificateId','recipientName','awardTitle','eventName','issueDate','status','createdAt','createdBy']) && request.resource.data.status == 'active' && request.resource.data.certificateId == certificateId;
    allow update, delete: if isAdmin();
   }
+  // QCO Science Olympiad 2027 public registration controls
+  match /olympiadSettings/{settingId}{
+   allow get: if settingId == 'public';
+   allow list: if false;
+   allow create, update, delete: if isAdmin();
+  }
+  match /scienceOlympiad2027Registrations/{registrationId}{
+   allow create: if get(/databases/$(database)/documents/olympiadSettings/public).data.registrationOpen == true
+    && registrationId.matches('QCO-SO27-[A-F0-9]{16}')
+    && request.resource.data.registrationNumber == registrationId
+    && request.resource.data.keys().hasOnly(['fullName','email','institution','category','studentClass','district','mobile','status','createdAt','registrationNumber'])
+    && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2 && request.resource.data.fullName.size() <= 100
+    && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160
+    && request.resource.data.institution is string && request.resource.data.institution.size() >= 2 && request.resource.data.institution.size() <= 150
+    && request.resource.data.category in ['School Level','College Level','University Level']
+    && request.resource.data.studentClass is string && request.resource.data.studentClass.size() >= 1 && request.resource.data.studentClass.size() <= 40
+    && request.resource.data.district is string && request.resource.data.district.size() >= 2 && request.resource.data.district.size() <= 60
+    && request.resource.data.mobile is string && request.resource.data.mobile.size() <= 20
+    && request.resource.data.status == 'pending';
+   allow get, list, update, delete: if isAdmin();
+  }
   match /{document=**}{allow read,write: if false;}
  }
 }
