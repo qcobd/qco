@@ -19,8 +19,9 @@ service cloud.firestore {
   match /quizKeys/{quizId}{allow read,write: if isAdmin();}
   match /quizRegistrationEmailLogs/{logId}{
    allow create: if signedIn() && logId == request.auth.uid + "_" + request.resource.data.quizId && request.resource.data.uid == request.auth.uid && request.resource.data.email == request.auth.token.email && request.resource.data.status == "pending" && request.resource.data.keys().hasOnly(["uid","quizId","email","status","createdAt"]);
-   allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-   allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid && request.resource.data.quizId == resource.data.quizId && request.resource.data.email == resource.data.email && resource.data.status == "pending" && request.resource.data.status in ["sent","failed","not_configured"] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","sentAt","updatedAt","error"]);
+   allow get: if isAdmin() || (signedIn() && logId.matches(request.auth.uid + "_.*"));
+   allow list: if isAdmin();
+   allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid && request.resource.data.quizId == resource.data.quizId && request.resource.data.email == resource.data.email && resource.data.status == "pending" && request.resource.data.status in ["sent","failed"] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","sentAt","updatedAt","error"]);
    allow delete: if isAdmin();
   }
   match /submissions/{submissionId}{
