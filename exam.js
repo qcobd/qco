@@ -27,10 +27,8 @@ function renderExam(db,user,id,quiz){
   try{
    const old=await getDoc(ref);if(old.exists()&&old.data().status!=="in_progress"){$("examStatus").textContent="You have already submitted this examination.";return}
    const duration=Math.max(1,Math.min(240,Number(quiz.durationMinutes)||20)),started=old.exists()?old.data().startedAt:Date.now();
-   if(!old.exists()){
-    await setDoc(ref,{uid:user.uid,quizId:id,quizTitle:quiz.title||"QCO Exam",status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
-    sendQuizRegistrationConfirmation(db,user,id,quiz).catch(error=>console.error("QCO quiz confirmation email error:",error));
-   }
+   if(!old.exists())await setDoc(ref,{uid:user.uid,quizId:id,quizTitle:quiz.title||"QCO Exam",status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
+   sendQuizRegistrationConfirmation(db,user,id,quiz).catch(error=>console.error("QCO quiz confirmation email error:",error));
    showExam(root,ref,user.uid,id,questions,duration,started);
   }catch(e){$("examStatus").textContent="Could not start: "+e.message;start.disabled=false}
  };
@@ -57,6 +55,7 @@ function showExam(root,ref,uid,id,questions,duration,started){
 }
 
 async function sendQuizRegistrationConfirmation(db,user,quizId,quiz){
+ if(!quizEmailConfig.serviceId||!quizEmailConfig.templateId||!quizEmailConfig.publicKey){console.info("QCO confirmation email is not configured yet.");return}
  const logId=user.uid+"_"+quizId,logRef=doc(db,"quizRegistrationEmailLogs",logId);
  const shouldSend=await runTransaction(db,async tx=>{
   const existing=await tx.get(logRef);
@@ -66,11 +65,6 @@ async function sendQuizRegistrationConfirmation(db,user,quizId,quiz){
  });
  if(!shouldSend)return;
  try{
-  if(!quizEmailConfig.serviceId||!quizEmailConfig.templateId||!quizEmailConfig.publicKey){
-   await updateDoc(logRef,{status:"not_configured",updatedAt:serverTimestamp()});
-   console.info("QCO confirmation email is not configured yet.");
-   return;
-  }
   const registrationId="QCO-QUIZ-"+quizId.slice(0,8).toUpperCase();
   const response=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
    method:"POST",
