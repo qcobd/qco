@@ -1,7 +1,8 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.8.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.8.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore.js";
 import {firebaseConfig,firebaseConfigured} from "./firebase-config.js";
+import {quizEmailConfig} from "./quiz-email-config.js";
 const $=id=>document.getElementById(id),quizId=new URLSearchParams(location.search).get("id");
 if(!firebaseConfigured||!quizId){$("examStatus").textContent="Invalid or unavailable examination link.";$("examStatus").className="message error"}
 else{
@@ -26,7 +27,10 @@ function renderExam(db,user,id,quiz){
   try{
    const old=await getDoc(ref);if(old.exists()&&old.data().status!=="in_progress"){$("examStatus").textContent="You have already submitted this examination.";return}
    const duration=Math.max(1,Math.min(240,Number(quiz.durationMinutes)||20)),started=old.exists()?old.data().startedAt:Date.now();
-   if(!old.exists())await setDoc(ref,{uid:user.uid,quizId:id,quizTitle:quiz.title||"QCO Exam",status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
+   if(!old.exists()){
+    await setDoc(ref,{uid:user.uid,quizId:id,quizTitle:quiz.title||"QCO Exam",status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
+    sendQuizRegistrationConfirmation(db,user,id,quiz).catch(error=>console.error("QCO quiz confirmation email error:",error));
+   }
    showExam(root,ref,user.uid,id,questions,duration,started);
   }catch(e){$("examStatus").textContent="Could not start: "+e.message;start.disabled=false}
  };
@@ -50,4 +54,49 @@ function showExam(root,ref,uid,id,questions,duration,started){
  }
  const tick=()=>{const left=Math.max(0,deadline-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);timer.textContent="Time remaining: "+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(left===0)send(true)};
  const timerId=setInterval(tick,1000);tick();form.onsubmit=e=>{e.preventDefault();send(false)};
+}
+
+async function sendQuizRegistrationConfirmation(db,user,quizId,quiz){
+ const logId=user.uid+"_"+quizId,logRef=doc(db,"quizRegistrationEmailLogs",logId);
+ const shouldSend=await runTransaction(db,async tx=>{
+  const existing=await tx.get(logRef);
+  if(existing.exists())return false;
+  tx.set(logRef,{uid:user.uid,quizId,email:user.email||"",status:"pending",createdAt:serverTimestamp()});
+  return true;
+ });
+ if(!shouldSend)return;
+ try{
+  if(!quizEmailConfig.serviceId||!quizEmailConfig.templateId||!quizEmailConfig.publicKey){
+   await updateDoc(logRef,{status:"not_configured",updatedAt:serverTimestamp()});
+   console.info("QCO confirmation email is not configured yet.");
+   return;
+  }
+  const registrationId="QCO-QUIZ-"+quizId.slice(0,8).toUpperCase();
+  const response=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    service_id:quizEmailConfig.serviceId,
+    template_id:quizEmailConfig.templateId,
+    user_id:quizEmailConfig.publicKey,
+    template_params:{
+     to_email:user.email||"",
+     to_name:user.displayName||"QCO Student",
+     quiz_title:quiz.title||"QCO Quiz",
+     registration_id:registrationId,
+     registered_at:new Date().toLocaleString("en-GB",{timeZone:"Asia/Dhaka"}),
+     from_name:"Quiz Competition Organization (QCO)",
+     reply_to:"official.qco.bd@gmail.com"
+    }
+   })
+  });
+  if(!response.ok){
+   const detail=(await response.text()).slice(0,300);
+   throw new Error("Email service returned "+response.status+": "+detail);
+  }
+  await updateDoc(logRef,{status:"sent",sentAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ }catch(error){
+  try{await updateDoc(logRef,{status:"failed",error:String(error.message||error).slice(0,300),updatedAt:serverTimestamp()})}catch(logError){console.error("Could not save QCO email status:",logError)}
+  console.error("QCO quiz confirmation email was not sent:",error);
+ }
 }
