@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b55">
+<title>QCO Science Olympiad 2027 | Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261126">
+<style>
+body{background:#f4f7fb}.so-wrap{max-width:850px;margin:55px auto;padding:0 20px}.so-card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:clamp(22px,5vw,46px);box-shadow:0 18px 55px #102b5510}.so-kicker{color:#2862a5;font-size:12px;font-weight:800;letter-spacing:2px}.so-title{font-size:clamp(30px,6vw,48px);line-height:1.12;margin:12px 0;color:#102b55}.so-desc{color:#607086;line-height:1.75}.so-status{padding:14px 16px;border-radius:12px;background:#fff7e6;color:#805500;margin:22px 0;font-weight:600}.so-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.so-field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.so-field.full{grid-column:1/-1}.so-field label{font-size:13px;font-weight:700;color:#24364d}.so-field input,.so-field select{width:100%;padding:13px 14px;border:1px solid #d6deea;border-radius:10px;font:inherit;background:#fff;color:#172b46}.so-field input:focus,.so-field select:focus{outline:2px solid #8db9ee;border-color:#2862a5}.so-submit{border:0;border-radius:11px;background:#123765;color:white;font-weight:800;padding:15px 22px;width:100%;font-size:15px;cursor:pointer;margin-top:14px}.so-submit:disabled{opacity:.45;cursor:not-allowed}.so-note{font-size:12px;color:#738197;line-height:1.6;margin-top:14px}.so-message{margin-top:15px;font-weight:600;line-height:1.6}.so-success{color:#087443}.so-error{color:#b42318}@media(max-width:620px){.so-grid{grid-template-columns:1fr}.so-field.full{grid-column:auto}.so-wrap{margin:25px auto}}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">Q</span><span>QCO<small>QUIZ COMPETITION ORGANIZATION</small></span></a><a class="back-link" href="index.html">← Home</a></header>
+<main class="so-wrap"><section class="so-card">
+<div class="so-kicker">QCO · NATIONAL ONLINE EVENT</div>
+<h1 class="so-title">Science Olympiad 2027</h1>
+<p class="so-desc">A national-level online science competition by Quiz Competition Organization (QCO). Choose the category that matches your current level.</p>
+<div id="registrationStatus" class="so-status" role="status">Checking registration status…</div>
+<form id="registrationForm" hidden>
+<div class="so-grid">
+<div class="so-field"><label for="fullName">Full name *</label><input id="fullName" name="fullName" maxlength="100" autocomplete="name" required></div>
+<div class="so-field"><label for="email">Email address *</label><input id="email" name="email" type="email" maxlength="160" autocomplete="email" required></div>
+<div class="so-field"><label for="institution">School / College / University *</label><input id="institution" name="institution" maxlength="150" required></div>
+<div class="so-field"><label for="category">Competition category *</label><select id="category" name="category" required><option value="">Select category</option><option value="School Level">School Level (Class 6–10)</option><option value="College Level">College Level (Class 11–12)</option><option value="University Level">University Level</option></select></div>
+<div class="so-field"><label for="studentClass">Class / Year *</label><input id="studentClass" name="studentClass" maxlength="40" placeholder="e.g. Class 8 / 1st Year" required></div>
+<div class="so-field"><label for="district">District *</label><input id="district" name="district" maxlength="60" required></div>
+<div class="so-field full"><label for="mobile">Mobile number (optional)</label><input id="mobile" name="mobile" type="tel" maxlength="20" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+</div>
+<button class="so-submit" id="submitButton" type="submit">Submit Registration</button>
+<p class="so-note">By submitting, you confirm that the information is accurate. Keep your Registration Number safe. Do not share it publicly.</p>
+</form>
+<div id="formMessage" class="so-message" aria-live="polite"></div>
+</section></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const app=initializeApp(firebaseConfig), db=getFirestore(app);
+const statusBox=document.getElementById("registrationStatus"), form=document.getElementById("registrationForm"), message=document.getElementById("formMessage"), submit=document.getElementById("submitButton");
+let isOpen=false;
+try{
+ const settings=await getDoc(doc(db,"olympiadSettings","public"));
+ isOpen=settings.exists() && settings.data().registrationOpen===true;
+ if(isOpen){statusBox.textContent="Registration is open. Complete the form below.";statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;}
+ else{statusBox.textContent="Registration is not open yet. QCO will publish an announcement when registration begins.";}
+}catch(e){statusBox.textContent="Registration status is temporarily unavailable. Please try again later.";message.textContent="";console.error(e);}
+function makeRegistrationNumber(){
+ const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
+ return "QCO-SO27-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!isOpen)return;
+ submit.disabled=true;submit.textContent="Submitting…";message.className="so-message";message.textContent="";
+ const data=Object.fromEntries(new FormData(form).entries());
+ data.fullName=data.fullName.trim();data.email=data.email.trim().toLowerCase();data.institution=data.institution.trim();data.studentClass=data.studentClass.trim();data.district=data.district.trim();data.mobile=data.mobile.trim();data.status="pending";data.createdAt=serverTimestamp();
+ const registrationNumber=makeRegistrationNumber();data.registrationNumber=registrationNumber;
+ try{
+  await setDoc(doc(db,"scienceOlympiad2027Registrations",registrationNumber),data);
+  form.reset();message.className="so-message so-success";message.textContent="Registration submitted. Your Registration Number: "+registrationNumber+". Save it securely. Email confirmation will be enabled in a later step.";
+ }catch(err){console.error(err);message.className="so-message so-error";message.textContent="Registration could not be submitted. Please try again later.";}
+ finally{submit.disabled=false;submit.textContent="Submit Registration";}
+});
+</script>
+</body></html>
