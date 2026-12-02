@@ -37,6 +37,9 @@ body{background:#f4f7fb}.so-wrap{max-width:850px;margin:55px auto;padding:0 20px
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDocFromServer, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js?v=20261202-2";
+const EMAILJS_SERVICE_ID="service_8ode1sj";
+const EMAILJS_TEMPLATE_ID="template_z03wy6i";
+const EMAILJS_PUBLIC_KEY="4cONbe3PyfiGzKILV";
 const app=initializeApp(firebaseConfig), db=getFirestore(app,"(default)");
 const statusBox=document.getElementById("registrationStatus"), form=document.getElementById("registrationForm"), message=document.getElementById("formMessage"), submit=document.getElementById("submitButton");
 let isOpen=false;
@@ -63,7 +66,35 @@ form.addEventListener("submit",async e=>{
  const registrationNumber=makeRegistrationNumber();data.registrationNumber=registrationNumber;
  try{
   await setDoc(doc(db,"scienceOlympiad2027Registrations",registrationNumber),data);
-  form.reset();message.className="so-message so-success";message.textContent="Registration submitted. Your Registration Number: "+registrationNumber+". Save it securely. Email confirmation will be enabled in a later step.";
+  form.reset();
+  try{
+   const emailResponse=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     service_id:EMAILJS_SERVICE_ID,
+     template_id:EMAILJS_TEMPLATE_ID,
+     user_id:EMAILJS_PUBLIC_KEY,
+     template_params:{
+      to_email:data.email,
+      to_name:data.fullName,
+      registration_number:registrationNumber,
+      category:data.category,
+      institution:data.institution
+     }
+    })
+   });
+   if(!emailResponse.ok){
+    const emailError=await emailResponse.text();
+    throw new Error(emailError||"EmailJS request failed");
+   }
+   message.className="so-message so-success";
+   message.textContent="Registration submitted successfully! Your Registration Number: "+registrationNumber+". A confirmation email has been sent to "+data.email+". Please save your Registration Number securely.";
+  }catch(emailErr){
+   console.error("[QCO Science Olympiad] Registration saved, but confirmation email failed:",emailErr);
+   message.className="so-message so-success";
+   message.textContent="Your registration was successful. Registration Number: "+registrationNumber+". However, the confirmation email could not be sent. Please save your Registration Number and contact QCO if needed.";
+  }
  }catch(err){console.error(err);message.className="so-message so-error";message.textContent="Registration could not be submitted. Please try again later.";}
  finally{submit.disabled=false;submit.textContent="Submit Registration";}
 });
