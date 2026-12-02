@@ -37,7 +37,7 @@ body{background:#f4f7fb}.so-wrap{max-width:850px;margin:55px auto;padding:0 20px
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDocFromServer, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js?v=20261202-2";
-const app=initializeApp(firebaseConfig), db=getFirestore(app);
+const app=initializeApp(firebaseConfig), db=getFirestore(app,"(default)");
 const statusBox=document.getElementById("registrationStatus"), form=document.getElementById("registrationForm"), message=document.getElementById("formMessage"), submit=document.getElementById("submitButton");
 let isOpen=false;
 try{
@@ -45,12 +45,12 @@ try{
  const settings=await getDocFromServer(settingsRef);
  const settingsData=settings.exists()?settings.data():null;
  isOpen=!!settingsData && settingsData.registrationOpen===true;
- console.info("[QCO Science Olympiad] Firebase project:",firebaseConfig.projectId,"database: (default)","settings path:",settingsRef.path,"settings document exists:",settings.exists(),"registrationOpen:",settingsData?.registrationOpen,"field type:",typeof settingsData?.registrationOpen);
+ console.info("[QCO Science Olympiad] Read diagnostic:",{projectId:firebaseConfig.projectId,databaseId:"(default)",appName:app.name,settingsPath:settingsRef.path,documentExists:settings.exists(),registrationOpen:settingsData?.registrationOpen,fieldType:typeof settingsData?.registrationOpen,fromCache:settings.metadata.fromCache});
  if(isOpen){statusBox.textContent="Registration is open. Complete the form below.";statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;}
- else if(!settings.exists()){statusBox.textContent="Setup check: olympiadSettings/public was not found. Connected Firebase project: "+firebaseConfig.projectId+". Database: (default)."}
+ else if(!settings.exists()){statusBox.textContent="Firestore returned a missing document at projects/"+firebaseConfig.projectId+"/databases/(default)/documents/olympiadSettings/public. Check that exact path in this connected project and database."}
  else if(typeof settingsData.registrationOpen!=="boolean"){statusBox.textContent="Setup check: registrationOpen is missing or is not a Boolean. Set it to Boolean true in olympiadSettings/public."}
  else{statusBox.textContent="Registration is currently closed. QCO will publish an announcement when registration begins.";}
-}catch(e){statusBox.textContent="Registration status is temporarily unavailable. Please try again later.";message.textContent="";console.error(e);}
+}catch(e){statusBox.textContent="Registration status could not be read ("+(e.code||"unknown error")+"). Please contact QCO.";message.textContent="";console.error("[QCO Science Olympiad] Firestore read failed:",{code:e.code,message:e.message,projectId:firebaseConfig.projectId,databaseId:"(default)",path:"olympiadSettings/public"});}
 function makeRegistrationNumber(){
  const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
  return "QCO-SO27-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
