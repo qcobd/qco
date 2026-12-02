@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,getDocs,query,where,setDoc,updateDoc,serverTimestamp,orderBy} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,setDoc,updateDoc,serverTimestamp,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {firebaseConfig,firebaseConfigured} from "./firebase-config.js";
 const $=id=>document.getElementById(id);
 let db;
@@ -18,7 +18,8 @@ else{
    const [quizSnap,resultSnap,submissionSnap,noticeSnap]=await Promise.all([
     getDocs(query(collection(db,"quizzes"),where("published","==",true))),
     getDocs(query(collection(db,"results"),where("uid","==",user.uid))),
-    getDocs(query(collection(db,"submissions"),where("uid","==",user.uid)))
+    getDocs(query(collection(db,"submissions"),where("uid","==",user.uid))),
+    getDocs(query(collection(db,"notices"),limit(30)))
    ]);
    const noticeRoot=$("studentNotices");if(noticeRoot){noticeRoot.replaceChildren();if(noticeSnap.empty)noticeRoot.textContent="No notices at the moment.";noticeSnap.docs.sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0)).forEach(n=>{const d=n.data(),row=document.createElement("div");row.className="list-row";const title=document.createElement("b"),body=document.createElement("p"),date=document.createElement("small");title.textContent=d.title||"QCO Notice";body.textContent=d.body||"";date.textContent=d.createdAt?.toDate?.().toLocaleString()||"";row.append(title,body,date);noticeRoot.append(row)})}
    $("quizCount").textContent=quizSnap.size;$("completedCount").textContent=resultSnap.size;
