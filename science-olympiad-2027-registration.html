@@ -6,7 +6,7 @@
 <title>QCO Science Olympiad 2027 | Registration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261126">
+<link rel="stylesheet" href="style.css?v=20261202-3">
 <style>
 body{background:#f4f7fb}.so-wrap{max-width:850px;margin:55px auto;padding:0 20px}.so-card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:clamp(22px,5vw,46px);box-shadow:0 18px 55px #102b5510}.so-kicker{color:#2862a5;font-size:12px;font-weight:800;letter-spacing:2px}.so-title{font-size:clamp(30px,6vw,48px);line-height:1.12;margin:12px 0;color:#102b55}.so-desc{color:#607086;line-height:1.75}.so-status{padding:14px 16px;border-radius:12px;background:#fff7e6;color:#805500;margin:22px 0;font-weight:600}.so-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.so-field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.so-field.full{grid-column:1/-1}.so-field label{font-size:13px;font-weight:700;color:#24364d}.so-field input,.so-field select{width:100%;padding:13px 14px;border:1px solid #d6deea;border-radius:10px;font:inherit;background:#fff;color:#172b46}.so-field input:focus,.so-field select:focus{outline:2px solid #8db9ee;border-color:#2862a5}.so-submit{border:0;border-radius:11px;background:#123765;color:white;font-weight:800;padding:15px 22px;width:100%;font-size:15px;cursor:pointer;margin-top:14px}.so-submit:disabled{opacity:.45;cursor:not-allowed}.so-note{font-size:12px;color:#738197;line-height:1.6;margin-top:14px}.so-message{margin-top:15px;font-weight:600;line-height:1.6}.so-success{color:#087443}.so-error{color:#b42318}@media(max-width:620px){.so-grid{grid-template-columns:1fr}.so-field.full{grid-column:auto}.so-wrap{margin:25px auto}}
 </style>
@@ -33,70 +33,5 @@ body{background:#f4f7fb}.so-wrap{max-width:850px;margin:55px auto;padding:0 20px
 </form>
 <div id="formMessage" class="so-message" aria-live="polite"></div>
 </section></main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDocFromServer, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=20261202-2";
-const EMAILJS_SERVICE_ID="service_8ode1sj";
-const EMAILJS_TEMPLATE_ID="template_z03wy6i";
-const EMAILJS_PUBLIC_KEY="4cONbe3PyfiGzKILV";
-const app=initializeApp(firebaseConfig), db=getFirestore(app,"(default)");
-const statusBox=document.getElementById("registrationStatus"), form=document.getElementById("registrationForm"), message=document.getElementById("formMessage"), submit=document.getElementById("submitButton");
-let isOpen=false;
-try{
- const settingsRef=doc(db,"olympiadSettings","public");
- const settings=await getDocFromServer(settingsRef);
- const settingsData=settings.exists()?settings.data():null;
- isOpen=!!settingsData && settingsData.registrationOpen===true;
- console.info("[QCO Science Olympiad] Read diagnostic:",{projectId:firebaseConfig.projectId,databaseId:"(default)",appName:app.name,settingsPath:settingsRef.path,documentExists:settings.exists(),registrationOpen:settingsData?.registrationOpen,fieldType:typeof settingsData?.registrationOpen,fromCache:settings.metadata.fromCache});
- if(isOpen){statusBox.textContent="Registration is open. Complete the form below.";statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;}
- else if(!settings.exists()){statusBox.textContent="Firestore returned a missing document at projects/"+firebaseConfig.projectId+"/databases/(default)/documents/olympiadSettings/public. Check that exact path in this connected project and database."}
- else if(typeof settingsData.registrationOpen!=="boolean"){statusBox.textContent="Setup check: registrationOpen is missing or is not a Boolean. Set it to Boolean true in olympiadSettings/public."}
- else{statusBox.textContent="Registration is currently closed. QCO will publish an announcement when registration begins.";}
-}catch(e){statusBox.textContent="Registration status could not be read ("+(e.code||"unknown error")+"). Please contact QCO.";message.textContent="";console.error("[QCO Science Olympiad] Firestore read failed:",{code:e.code,message:e.message,projectId:firebaseConfig.projectId,databaseId:"(default)",path:"olympiadSettings/public"});}
-function makeRegistrationNumber(){
- const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
- return "QCO-SO27-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
-}
-form.addEventListener("submit",async e=>{
- e.preventDefault();if(!isOpen)return;
- submit.disabled=true;submit.textContent="Submitting…";message.className="so-message";message.textContent="";
- const data=Object.fromEntries(new FormData(form).entries());
- data.fullName=data.fullName.trim();data.email=data.email.trim().toLowerCase();data.institution=data.institution.trim();data.studentClass=data.studentClass.trim();data.district=data.district.trim();data.mobile=data.mobile.trim();data.status="pending";data.createdAt=serverTimestamp();
- const registrationNumber=makeRegistrationNumber();data.registrationNumber=registrationNumber;
- try{
-  await setDoc(doc(db,"scienceOlympiad2027Registrations",registrationNumber),data);
-  form.reset();
-  try{
-   const emailResponse=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-     service_id:EMAILJS_SERVICE_ID,
-     template_id:EMAILJS_TEMPLATE_ID,
-     user_id:EMAILJS_PUBLIC_KEY,
-     template_params:{
-      to_email:data.email,
-      to_name:data.fullName,
-      registration_number:registrationNumber,
-      category:data.category,
-      institution:data.institution
-     }
-    })
-   });
-   if(!emailResponse.ok){
-    const emailError=await emailResponse.text();
-    throw new Error(emailError||"EmailJS request failed");
-   }
-   message.className="so-message so-success";
-   message.textContent="Registration submitted successfully! Your Registration Number: "+registrationNumber+". A confirmation email has been sent to "+data.email+". Please save your Registration Number securely.";
-  }catch(emailErr){
-   console.error("[QCO Science Olympiad] Registration saved, but confirmation email failed:",emailErr);
-   message.className="so-message so-success";
-   message.textContent="Your registration was successful. Registration Number: "+registrationNumber+". However, the confirmation email could not be sent. Please save your Registration Number and contact QCO if needed.";
-  }
- }catch(err){console.error(err);message.className="so-message so-error";message.textContent="Registration could not be submitted. Please try again later.";}
- finally{submit.disabled=false;submit.textContent="Submit Registration";}
-});
-</script>
+<script type="module" src="science-olympiad-2027-registration.js?v=20261202-3"></script>
 </body></html>
