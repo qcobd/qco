@@ -7,9 +7,9 @@ service cloud.firestore {
   match /counters/{counterId}{
    allow read: if (signedIn() && (counterId == 'studentCounter' || counterId == 'scienceOlympiad2027'));
    allow create: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 304)
-    || (signedIn() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 1);
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 1);
    allow update: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1)
-    || (signedIn() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1);
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1);
    allow delete: if false;
   }
   match /users/{userId}{
