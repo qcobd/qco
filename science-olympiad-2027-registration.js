@@ -7,7 +7,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app,"(
 const $=id=>document.getElementById(id),statusBox=$("registrationStatus"),form=$("registrationForm"),message=$("formMessage"),submit=$("submitButton");
 let isOpen=false;
 function showMessage(text,error=false){message.className="so-message "+(error?"so-error":"so-success");message.textContent=text;}
-async function getSession(){await setPersistence(auth,browserLocalPersistence);return auth.currentUser||(await signInAnonymously(auth)).user;}
+async function getSession(){await setPersistence(auth,browserLocalPersistence);if(auth.currentUser&&!auth.currentUser.isAnonymous)throw new Error('Please sign out of your QCO account before using Science Olympiad registration.');return auth.currentUser||(await signInAnonymously(auth)).user;}
 try{
  const ref=doc(db,"olympiadSettings","public"),snap=await getDocFromServer(ref),data=snap.exists()?snap.data():null;
  isOpen=!!data&&data.registrationOpen===true;
@@ -27,7 +27,7 @@ form.addEventListener("submit",async e=>{
   const registrationNumber=await runTransaction(db,async tx=>{
    const counter=await tx.get(counterRef),userRef=doc(db,"users",user.uid),profile=await tx.get(userRef);
    const next=(counter.exists()?Number(counter.data().count)||0:0)+1,id="QCO-SO27-"+String(next).padStart(3,"0");
-   if(profile.exists()&&profile.data().registrationNumber)throw new Error("This browser already has a Science Olympiad registration.");
+   if(profile.exists())throw new Error(profile.data().registrationNumber?"This browser already has a Science Olympiad registration.":"This account already has a QCO profile. Please use a separate browser session for Olympiad registration.");
    const record={...data,uid:user.uid,registrationNumber:id,status:"pending",createdAt:serverTimestamp()};
    tx.set(counterRef,{count:next,updatedAt:serverTimestamp()});
    tx.set(doc(db,"scienceOlympiad2027Registrations",id),record);
