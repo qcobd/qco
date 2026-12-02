@@ -3,16 +3,27 @@ service cloud.firestore {
  match /databases/{database}/documents {
   function signedIn(){return request.auth != null;}
   function isAdmin(){return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';}
+  function isAnonymous(){return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';}
   match /counters/{counterId}{
-   allow read: if signedIn() && counterId == 'studentCounter';
-   allow create: if signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 304;
-   allow update: if signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1;
+   allow read: if (signedIn() && counterId == 'studentCounter') || (isAnonymous() && counterId == 'scienceOlympiad2027');
+   allow create: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 304)
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 1);
+   allow update: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1)
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1);
    allow delete: if false;
   }
   match /users/{userId}{
-   allow create: if signedIn() && request.auth.uid==userId && request.resource.data.uid==userId && request.resource.data.role=='student' && request.resource.data.email==request.auth.token.email;
+   allow create: if signedIn() && request.auth.uid==userId && request.resource.data.uid==userId && request.resource.data.role=='student'
+    && (request.resource.data.email==request.auth.token.email
+     || (isAnonymous() && request.resource.data.accountType=='science-olympiad-2027'
+      && request.resource.data.registrationNumber is string
+      && getAfter(/databases/$(database)/documents/scienceOlympiad2027Registrations/$(request.resource.data.registrationNumber)).data.uid==userId));
    allow read: if signedIn() && (request.auth.uid==userId || isAdmin());
-   allow update: if isAdmin() || (signedIn() && request.auth.uid==userId && request.resource.data.role==resource.data.role && request.resource.data.uid==resource.data.uid && request.resource.data.email==resource.data.email && request.resource.data.keys().hasOnly(['uid','studentId','name','email','mobile','school','studentClass','role','createdAt','updatedAt']));
+   allow update: if isAdmin() || (signedIn() && request.auth.uid==userId && request.resource.data.role==resource.data.role && request.resource.data.uid==resource.data.uid && request.resource.data.email==resource.data.email && request.resource.data.keys().hasOnly(['uid','studentId','name','email','mobile','school','studentClass','role','createdAt','updatedAt']))
+    || (isAnonymous() && request.auth.uid==userId && resource.data.accountType=='science-olympiad-2027'
+      && request.resource.data.uid==resource.data.uid && request.resource.data.registrationNumber==resource.data.registrationNumber
+      && request.resource.data.role=='student'
+      && request.resource.data.keys().hasOnly(['uid','role','name','email','mobile','school','studentClass','category','district','registrationNumber','accountType','createdAt','updatedAt']));
    allow delete: if isAdmin();
   }
   match /quizzes/{quizId}{allow read: if isAdmin() || (signedIn() && resource.data.published==true);allow create,update,delete: if isAdmin();}
@@ -43,10 +54,12 @@ service cloud.firestore {
    allow create, update, delete: if isAdmin();
   }
   match /scienceOlympiad2027Registrations/{registrationId}{
-   allow create: if get(/databases/$(database)/documents/olympiadSettings/public).data.registrationOpen == true
-    && registrationId.matches('QCO-SO27-[A-F0-9]{16}')
+   allow create: if isAnonymous()
+    && get(/databases/$(database)/documents/olympiadSettings/public).data.registrationOpen == true
+    && registrationId.matches('QCO-SO27-[0-9]{3,}')
     && request.resource.data.registrationNumber == registrationId
-    && request.resource.data.keys().hasOnly(['fullName','email','institution','category','studentClass','district','mobile','status','createdAt','registrationNumber'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['fullName','email','institution','category','studentClass','district','mobile','status','createdAt','registrationNumber','uid'])
     && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2 && request.resource.data.fullName.size() <= 100
     && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160
     && request.resource.data.institution is string && request.resource.data.institution.size() >= 2 && request.resource.data.institution.size() <= 150
@@ -55,7 +68,8 @@ service cloud.firestore {
     && request.resource.data.district is string && request.resource.data.district.size() >= 2 && request.resource.data.district.size() <= 60
     && request.resource.data.mobile is string && request.resource.data.mobile.size() <= 20
     && request.resource.data.status == 'pending';
-   allow get, list, update, delete: if isAdmin();
+   allow get, list: if isAdmin() || (isAnonymous() && resource.data.uid == request.auth.uid);
+   allow update, delete: if isAdmin();
   }
   match /{document=**}{allow read,write: if false;}
  }
