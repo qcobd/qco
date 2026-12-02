@@ -42,9 +42,13 @@ const statusBox=document.getElementById("registrationStatus"), form=document.get
 let isOpen=false;
 try{
  const settings=await getDoc(doc(db,"olympiadSettings","public"));
- isOpen=settings.exists() && settings.data().registrationOpen===true;
+ const settingsData=settings.exists()?settings.data():null;
+ isOpen=!!settingsData && settingsData.registrationOpen===true;
+ console.info("[QCO Science Olympiad] Firebase project:",firebaseConfig.projectId,"database: (default)","settings document exists:",settings.exists(),"registrationOpen:",settingsData?.registrationOpen,"field type:",typeof settingsData?.registrationOpen);
  if(isOpen){statusBox.textContent="Registration is open. Complete the form below.";statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;}
- else{statusBox.textContent="Registration is not open yet. QCO will publish an announcement when registration begins.";}
+ else if(!settings.exists()){statusBox.textContent="Setup check: the settings document olympiadSettings/public was not found in the QCO Firebase project. Please verify the project and document path."}
+ else if(typeof settingsData.registrationOpen!=="boolean"){statusBox.textContent="Setup check: registrationOpen is missing or is not a Boolean. Set it to Boolean true in olympiadSettings/public."}
+ else{statusBox.textContent="Registration is currently closed. QCO will publish an announcement when registration begins.";}
 }catch(e){statusBox.textContent="Registration status is temporarily unavailable. Please try again later.";message.textContent="";console.error(e);}
 function makeRegistrationNumber(){
  const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
