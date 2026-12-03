@@ -2,21 +2,47 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocFromServer, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+
 const EMAILJS_SERVICE_ID="service_8ode1sj", EMAILJS_TEMPLATE_ID="template_z03wy6i", EMAILJS_PUBLIC_KEY="4cONbe3PyfiGzKILV";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app,"(default)");
+// Keep the existing QCO login untouched. Science Olympiad gets its own Auth session,
+// while sharing the same Firebase project and Firestore database.
+const olympiadApp=initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
+const olympiadAuth=getAuth(olympiadApp);
 const $=id=>document.getElementById(id),statusBox=$("registrationStatus"),form=$("registrationForm"),message=$("formMessage"),submit=$("submitButton");
-let isOpen=false;
+let isOpen=false,activeAuth=null;
+
 function showMessage(text,error=false){message.className="so-message "+(error?"so-error":"so-success");message.textContent=text;}
-async function getSession(){await setPersistence(auth,browserLocalPersistence);if(auth.currentUser&&!auth.currentUser.isAnonymous)throw new Error('Please sign out of your QCO account before using Science Olympiad registration.');return auth.currentUser||(await signInAnonymously(auth)).user;}
+
+async function getSession(){
+  // Preserve legacy anonymous Olympiad sessions created before this fix.
+  if(auth.currentUser?.isAnonymous){activeAuth=auth;}
+  else if(olympiadAuth.currentUser){activeAuth=olympiadAuth;}
+  else if(auth.currentUser && !auth.currentUser.isAnonymous){activeAuth=olympiadAuth;}
+  else{activeAuth=auth;}
+  await setPersistence(activeAuth,browserLocalPersistence);
+  return activeAuth.currentUser || (await signInAnonymously(activeAuth)).user;
+}
+
+function dashboardUrl(){
+  return activeAuth===olympiadAuth?"student.html?olympiadAuth=2027":"student.html";
+}
+
 try{
  const ref=doc(db,"olympiadSettings","public"),snap=await getDocFromServer(ref),data=snap.exists()?snap.data():null;
  isOpen=!!data&&data.registrationOpen===true;
  console.info("[QCO Science Olympiad]",{projectId:firebaseConfig.projectId,databaseId:"(default)",path:ref.path,exists:snap.exists(),registrationOpen:data?.registrationOpen});
- if(isOpen){statusBox.textContent="Registration is open. Complete the form below.";statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;
+ if(isOpen){
+  statusBox.textContent="Registration is open. Complete the form below.";
+  statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;
   const user=await getSession(),profile=await getDoc(doc(db,"users",user.uid));
-  if(profile.exists()&&profile.data().registrationNumber){statusBox.textContent="You are already registered. Opening your dashboard…";location.replace("student.html");}
+  if(profile.exists()&&profile.data().registrationNumber){
+   statusBox.textContent="You are already registered. Opening your dashboard…";
+   location.replace(dashboardUrl());
+  }
  }else statusBox.textContent=snap.exists()?"Registration is currently closed. QCO will publish an announcement when registration begins.":"Registration setup is incomplete. Please contact QCO.";
 }catch(e){console.error(e);statusBox.textContent="Registration status could not be read ("+(e.code||"unknown error")+"). Please contact QCO.";}
+
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(!isOpen)return;submit.disabled=true;submit.textContent="Submitting…";message.textContent="";
  try{
@@ -27,7 +53,7 @@ form.addEventListener("submit",async e=>{
   const registrationNumber=await runTransaction(db,async tx=>{
    const counter=await tx.get(counterRef),userRef=doc(db,"users",user.uid),profile=await tx.get(userRef);
    const next=(counter.exists()?Number(counter.data().count)||0:0)+1,id="QCO-SO27-"+String(next).padStart(3,"0");
-   if(profile.exists())throw new Error(profile.data().registrationNumber?"This browser already has a Science Olympiad registration.":"This account already has a QCO profile. Please use a separate browser session for Olympiad registration.");
+   if(profile.exists())throw new Error(profile.data().registrationNumber?"This account already has a Science Olympiad registration.":"This account already has a QCO profile. Please contact QCO support.");
    const record={...data,uid:user.uid,registrationNumber:id,status:"pending",createdAt:serverTimestamp()};
    tx.set(counterRef,{count:next,updatedAt:serverTimestamp()});
    tx.set(doc(db,"scienceOlympiad2027Registrations",id),record);
@@ -35,8 +61,11 @@ form.addEventListener("submit",async e=>{
    return id;
   });
   form.reset();showMessage("Registration successful! Your Registration ID is "+registrationNumber+". Opening your student dashboard…");
-  try{const response=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS_SERVICE_ID,template_id:EMAILJS_TEMPLATE_ID,user_id:EMAILJS_PUBLIC_KEY,template_params:{to_email:data.email,to_name:data.fullName,registration_number:registrationNumber,category:data.category,institution:data.institution}})});if(!response.ok)console.warn("EmailJS failed:",await response.text());}catch(mailError){console.warn("Confirmation email failed:",mailError);}
-  setTimeout(()=>location.replace("student.html"),900);
+  try{
+   const response=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS_SERVICE_ID,template_id:EMAILJS_TEMPLATE_ID,user_id:EMAILJS_PUBLIC_KEY,template_params:{to_email:data.email,to_name:data.fullName,registration_number:registrationNumber,category:data.category,institution:data.institution}})});
+   if(!response.ok)console.warn("EmailJS failed:",await response.text());
+  }catch(mailError){console.warn("Confirmation email failed:",mailError);}
+  setTimeout(()=>location.replace(dashboardUrl()),900);
  }catch(err){console.error("[QCO Science Olympiad] registration failed:",err);showMessage(err.message||"Registration could not be submitted. Please try again later.",true);}
  finally{submit.disabled=false;submit.textContent="Submit Registration";}
 });
