@@ -10,7 +10,7 @@ else{
  const isOlympiadSession=new URLSearchParams(location.search).get("olympiadAuth")==="2027";
  const olympiadApp=isOlympiadSession?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):null;
  const auth=getAuth(olympiadApp||app);db=getFirestore(app);
- $("logoutBtn").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
+ $("logoutBtn").addEventListener("click",()=>signOut(auth).then(()=>location.replace(isOlympiadSession?"science-olympiad-2027-registration.html":"login.html")));
  $("profileForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button"),note=$("profileMessage");b.disabled=true;note.textContent="Saving profile…";try{const patch={name:$("editName").value.trim(),mobile:$("editMobile").value.trim(),school:$("editSchool").value.trim(),studentClass:$("editClass").value.trim(),updatedAt:serverTimestamp()};if(Object.values(patch).some(v=>typeof v==="string"&&!v))throw new Error("Please complete all profile fields.");await updateDoc(doc(db,"users",auth.currentUser.uid),patch);$("studentName").textContent=patch.name;$("welcomeName").textContent=patch.name.split(" ")[0];$("profileName").textContent=patch.name;note.textContent="Profile updated successfully.";note.className="message success"}catch(err){note.textContent="Could not update profile: "+err.message;note.className="message error"}finally{b.disabled=false}});
  onAuthStateChanged(auth,async user=>{
   if(!user){location.replace(isOlympiadSession?"science-olympiad-2027-registration.html":"login.html");return}
