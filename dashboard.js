@@ -6,15 +6,19 @@ const $=id=>document.getElementById(id);
 let db;
 if(!firebaseConfigured){$("quizList").textContent="Firebase setup is required. See SETUP.md.";$("resultList").textContent="Firebase setup is required.";}
 else{
- const app=initializeApp(firebaseConfig),auth=getAuth(app);db=getFirestore(app);
- $("logoutBtn").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html"))); $("profileForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button"),note=$("profileMessage");b.disabled=true;note.textContent="Saving profile…";try{const patch={name:$("editName").value.trim(),mobile:$("editMobile").value.trim(),school:$("editSchool").value.trim(),studentClass:$("editClass").value.trim(),updatedAt:serverTimestamp()};if(Object.values(patch).some(v=>typeof v==="string"&&!v))throw new Error("Please complete all profile fields.");await updateDoc(doc(db,"users",auth.currentUser.uid),patch);$("studentName").textContent=patch.name;$("welcomeName").textContent=patch.name.split(" ")[0];$("profileName").textContent=patch.name;note.textContent="Profile updated successfully.";note.className="message success"}catch(err){note.textContent="Could not update profile: "+err.message;note.className="message error"}finally{b.disabled=false}});
+ const app=initializeApp(firebaseConfig);
+ const isOlympiadSession=new URLSearchParams(location.search).get("olympiadAuth")==="2027";
+ const olympiadApp=isOlympiadSession?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):null;
+ const auth=getAuth(olympiadApp||app);db=getFirestore(app);
+ $("logoutBtn").addEventListener("click",()=>signOut(auth).then(()=>location.replace("login.html")));
+ $("profileForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button"),note=$("profileMessage");b.disabled=true;note.textContent="Saving profile…";try{const patch={name:$("editName").value.trim(),mobile:$("editMobile").value.trim(),school:$("editSchool").value.trim(),studentClass:$("editClass").value.trim(),updatedAt:serverTimestamp()};if(Object.values(patch).some(v=>typeof v==="string"&&!v))throw new Error("Please complete all profile fields.");await updateDoc(doc(db,"users",auth.currentUser.uid),patch);$("studentName").textContent=patch.name;$("welcomeName").textContent=patch.name.split(" ")[0];$("profileName").textContent=patch.name;note.textContent="Profile updated successfully.";note.className="message success"}catch(err){note.textContent="Could not update profile: "+err.message;note.className="message error"}finally{b.disabled=false}});
  onAuthStateChanged(auth,async user=>{
-  if(!user){location.replace("login.html");return}
+  if(!user){location.replace(isOlympiadSession?"science-olympiad-2027-registration.html":"login.html");return}
   try{
    const profileSnap=await getDoc(doc(db,"users",user.uid));
-   if(!profileSnap.exists()||profileSnap.data().role!=="student"){await signOut(auth);location.replace("login.html");return}
+   if(!profileSnap.exists()||profileSnap.data().role!=="student"){await signOut(auth);location.replace(isOlympiadSession?"science-olympiad-2027-registration.html":"login.html");return}
    const profile=profileSnap.data(),name=profile.name||user.displayName||"Student";
-   $("studentName").textContent=name;$("welcomeName").textContent=name.split(" ")[0];$("profileName").textContent=name;$("profileEmail").textContent=user.email||"—";$("profileId").textContent=profile.registrationNumber||profile.studentId||user.uid; $("editName").value=profile.name||""; $("editMobile").value=profile.mobile||""; $("editSchool").value=profile.school||""; $("editClass").value=profile.studentClass||""; $("editEmail").value=user.email||profile.email||"";
+   $("studentName").textContent=name;$("welcomeName").textContent=name.split(" ")[0];$("profileName").textContent=name;$("profileEmail").textContent=user.email||profile.email||"—";$("profileId").textContent=profile.registrationNumber||profile.studentId||user.uid; $("editName").value=profile.name||""; $("editMobile").value=profile.mobile||""; $("editSchool").value=profile.school||""; $("editClass").value=profile.studentClass||""; $("editEmail").value=user.email||profile.email||"";
    const [quizSnap,resultSnap,submissionSnap,noticeSnap]=await Promise.all([
     getDocs(query(collection(db,"quizzes"),where("published","==",true))),
     getDocs(query(collection(db,"results"),where("uid","==",user.uid))),
@@ -39,7 +43,7 @@ else{
    });
    $("resultList").replaceChildren();
    if(resultSnap.empty){$("resultList").textContent="Your published results will appear here."}
-   resultSnap.forEach(r=>{const d=r.data(),row=document.createElement("div");row.className="list-row";const t=document.createElement("b"),m=document.createElement("small");t.textContent=d.quizTitle||"Quiz";m.textContent="Score: "+(d.score??"—")+"%";row.append(t,m);$("resultList").append(row)});
+   resultSnap.forEach(r=>{const d=r.data(),row=document.createElement("div"),t=document.createElement("b"),m=document.createElement("small");row.className="list-row";t.textContent=d.quizTitle||"Quiz";m.textContent="Score: "+(d.score??"—")+"%";row.append(t,m);$("resultList").append(row)});
   }catch(e){console.error(e);$("quizList").textContent="Could not load dashboard data. "+(e.code||e.message||"Check Firestore rules.");}
  });
 }
