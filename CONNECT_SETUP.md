@@ -1,6 +1,6 @@
 # QCO Connect — deployment
 
-Features: existing QCO accounts/profile names; text/photo posts; likes; comments; edit/delete own posts; delete own comments; shareable post links; WhatsApp-style polls with 2–6 options, one vote per member, visible voter names and shared poll links; feed search; refresh and pagination; post reporting; admin moderation.
+Features: existing QCO accounts/profile names; text/photo posts; likes; comments; edit/delete own posts; delete own comments; shareable post links; WhatsApp-style polls with 2–6 options, one vote per member with the ability to change their selection, visible voter names and shared poll links; feed search; refresh and pagination; post reporting; admin moderation.
 
 ## Firestore
 Firebase Console → project qco-9a7a7 → Firestore Database → Rules. Replace the entire Rules editor with the complete repository file `firestore.rules`, then Publish.

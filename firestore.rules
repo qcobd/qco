@@ -129,7 +129,12 @@ service cloud.firestore {
     && get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollQuestion.size() >= 3
     && request.resource.data.optionIndex >= 0
     && request.resource.data.optionIndex < get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollOptions.size();
-   allow update, delete: if false;
+   allow update: if isConnectStudent() && uid == request.auth.uid
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['optionIndex'])
+    && request.resource.data.optionIndex is int
+    && request.resource.data.optionIndex >= 0
+    && request.resource.data.optionIndex < get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollOptions.size();
+   allow delete: if false;
   }
   match /connectReports/{reportId}{
    allow create: if isConnectStudent()
