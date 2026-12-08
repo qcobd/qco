@@ -81,6 +81,7 @@ service cloud.firestore {
     && request.resource.data.keys().hasOnly(['authorUid','authorName','studentId','content','imageUrl','imagePath','pollQuestion','pollOptions','createdAt'])
     && request.resource.data.authorUid == request.auth.uid
     && request.resource.data.authorName == connectName()
+    && (!request.resource.data.keys().hasAny(['pollQuestion','pollOptions']) || (request.resource.data.keys().hasAll(['pollQuestion','pollOptions']) && request.resource.data.pollQuestion is string && request.resource.data.pollQuestion.size() > 0 && request.resource.data.pollQuestion.size() <= 180 && request.resource.data.pollOptions is list && request.resource.data.pollOptions.size() >= 2 && request.resource.data.pollOptions.size() <= 6 && request.resource.data.pollOptions.toSet().size() == request.resource.data.pollOptions.size()))
     && request.resource.data.content is string && request.resource.data.content.size() <= 2000
     && request.resource.data.imageUrl is string && request.resource.data.imagePath is string
     && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0 || (request.resource.data.pollQuestion is string && request.resource.data.pollQuestion.size() > 0 && request.resource.data.pollQuestion.size() <= 180 && request.resource.data.pollOptions is list && request.resource.data.pollOptions.size() >= 2 && request.resource.data.pollOptions.size() <= 6 && request.resource.data.pollOptions.toSet().size() == request.resource.data.pollOptions.size()));
