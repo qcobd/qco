@@ -85,6 +85,12 @@ service cloud.firestore {
     && request.resource.data.imageUrl is string && request.resource.data.imagePath is string
     && request.resource.data.pollQuestion is string && request.resource.data.pollOptions is list
     && request.resource.data.pollOptions.size() <= 6
+    && (request.resource.data.pollOptions.size() == 0 || (request.resource.data.pollOptions[0] is string && request.resource.data.pollOptions[0].size() >= 1 && request.resource.data.pollOptions[0].size() <= 80))
+    && (request.resource.data.pollOptions.size() < 2 || (request.resource.data.pollOptions[1] is string && request.resource.data.pollOptions[1].size() >= 1 && request.resource.data.pollOptions[1].size() <= 80))
+    && (request.resource.data.pollOptions.size() < 3 || (request.resource.data.pollOptions[2] is string && request.resource.data.pollOptions[2].size() >= 1 && request.resource.data.pollOptions[2].size() <= 80))
+    && (request.resource.data.pollOptions.size() < 4 || (request.resource.data.pollOptions[3] is string && request.resource.data.pollOptions[3].size() >= 1 && request.resource.data.pollOptions[3].size() <= 80))
+    && (request.resource.data.pollOptions.size() < 5 || (request.resource.data.pollOptions[4] is string && request.resource.data.pollOptions[4].size() >= 1 && request.resource.data.pollOptions[4].size() <= 80))
+    && (request.resource.data.pollOptions.size() < 6 || (request.resource.data.pollOptions[5] is string && request.resource.data.pollOptions[5].size() >= 1 && request.resource.data.pollOptions[5].size() <= 80))
     && ((request.resource.data.pollQuestion.size() == 0 && request.resource.data.pollOptions.size() == 0) || (request.resource.data.pollQuestion.size() >= 3 && request.resource.data.pollQuestion.size() <= 180 && request.resource.data.pollOptions.size() >= 2))
     && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0 || request.resource.data.pollQuestion.size() > 0);
    allow update: if isConnectStudent() && resource.data.authorUid == request.auth.uid
