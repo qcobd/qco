@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b55">
+<title>QCO Connect | Student Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css?v=qco-connect-1"><link rel="stylesheet" href="connect.css?v=qco-connect-1">
+</head>
+<body class="connect-body">
+<header class="portal-header connect-header">
+<a class="portal-brand" href="index.html"><b>Q</b><span>QCO<small>CONNECT</small></span></a>
+<nav class="connect-nav"><a href="student.html" id="dashboardLink">Dashboard</a><a class="active" href="connect.html">Community</a></nav>
+<div class="header-user"><span id="connectUserName">Student</span><button id="connectLogout" class="outline-btn">Logout</button></div>
+</header>
+<main class="connect-layout">
+<aside class="connect-intro"><span class="eyebrow">QCO STUDENT COMMUNITY</span><h1>Share ideas.<br><em>Grow together.</em></h1><p>A community space for QCO students to share learning moments, updates and ideas.</p><div class="connect-guidelines"><b>Community guidelines</b><span>• Be respectful and constructive.</span><span>• Share learning-focused content.</span><span>• Do not post private or sensitive information.</span><span>• Report inappropriate content to QCO administrators.</span></div></aside>
+<section class="connect-main">
+<div class="connect-feed-heading"><div><span class="eyebrow">COMMUNITY FEED</span><h2>Latest posts</h2></div><span class="connect-member-pill">✦ QCO Members</span></div>
+<form id="createPostForm" class="create-post panel">
+<div class="create-post-author"><div class="avatar" id="composerAvatar">Q</div><div><b id="composerName">Your profile name</b><small>Posting as your registered QCO profile</small></div></div>
+<label class="sr-only" for="postText">Write a post</label><textarea id="postText" maxlength="2000" placeholder="What would you like to share with the QCO community?" rows="4"></textarea>
+<div id="imagePreviewWrap" class="image-preview-wrap" hidden><img id="imagePreview" alt="Selected post image"><button type="button" id="removeImage" class="remove-image" aria-label="Remove selected image">×</button></div>
+<div class="composer-actions"><label class="attach-image">＋ Add photo<input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><small id="postCharCount">0 / 2000</small><button class="primary-btn" id="publishPost" type="submit">Publish post</button></div>
+<p id="composerMessage" class="message" role="status"></p>
+</form>
+<div id="feedStatus" class="feed-status" aria-live="polite">Loading community posts…</div>
+<div id="postFeed" class="post-feed"></div>
+</section>
+</main>
+<script type="module" src="connect.js?v=qco-connect-1"></script>
+</body></html>

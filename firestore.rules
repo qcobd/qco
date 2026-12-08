@@ -72,6 +72,39 @@ service cloud.firestore {
    allow read: if signedIn();
    allow create, update, delete: if isAdmin();
   }
+  // QCO Connect: existing authenticated student profiles only.
+  function isConnectStudent(){return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student';}
+  function connectName(){return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name;}
+  match /connectPosts/{postId}{
+   allow read: if isConnectStudent() || isAdmin();
+   allow create: if isConnectStudent()
+    && request.resource.data.keys().hasOnly(['authorUid','authorName','studentId','content','imageUrl','imagePath','createdAt'])
+    && request.resource.data.authorUid == request.auth.uid
+    && request.resource.data.authorName == connectName()
+    && request.resource.data.content is string && request.resource.data.content.size() <= 2000
+    && request.resource.data.imageUrl is string && request.resource.data.imagePath is string
+    && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0);
+   allow update: if false;
+   allow delete: if isAdmin() || (isConnectStudent() && resource.data.authorUid == request.auth.uid);
+   match /likes/{uid}{
+    allow read: if isConnectStudent() || isAdmin();
+    allow create: if isConnectStudent() && uid == request.auth.uid
+      && request.resource.data.keys().hasOnly(['uid','createdAt']) && request.resource.data.uid == request.auth.uid;
+    allow delete: if isAdmin() || (isConnectStudent() && uid == request.auth.uid);
+    allow update: if false;
+   }
+   match /comments/{commentId}{
+    allow read: if isConnectStudent() || isAdmin();
+    allow create: if isConnectStudent()
+      && request.resource.data.keys().hasOnly(['uid','authorName','text','createdAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.authorName == connectName()
+      && request.resource.data.text is string
+      && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+    allow update: if false;
+    allow delete: if isAdmin() || (isConnectStudent() && resource.data.uid == request.auth.uid);
+   }
+  }
   match /{document=**}{allow read,write: if false;}
  }
 }
