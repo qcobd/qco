@@ -6,7 +6,7 @@
 <title>QCO Connect | Student Community</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portal.css?v=qco-connect-2"><link rel="stylesheet" href="connect.css?v=qco-connect-2">
+<link rel="stylesheet" href="portal.css?v=qco-connect-2"><link rel="stylesheet" href="connect.css?v=qco-connect-3">
 </head>
 <body class="connect-body">
 <header class="portal-header connect-header">
@@ -21,6 +21,14 @@
 <form id="createPostForm" class="create-post panel">
 <div class="create-post-author"><div class="avatar" id="composerAvatar">Q</div><div><b id="composerName">Your profile name</b><small>Posting as your registered QCO profile</small></div></div>
 <label class="sr-only" for="postText">Write a post</label><textarea id="postText" maxlength="2000" placeholder="What would you like to share with the QCO community?" rows="4"></textarea>
+<div class="poll-composer" id="pollComposer" hidden>
+<div class="poll-composer-heading"><b>Create a poll</b><button type="button" id="removePoll" class="text-btn">Remove poll</button></div>
+<label for="pollQuestion">Poll question</label><input id="pollQuestion" maxlength="180" placeholder="Ask the community…" type="text">
+<div id="pollOptionInputs" class="poll-option-inputs"><input class="poll-option-input" maxlength="80" placeholder="Option 1"><input class="poll-option-input" maxlength="80" placeholder="Option 2"></div>
+<button type="button" id="addPollOption" class="text-btn">＋ Add option</button>
+<small>2–6 options · Each member can vote once · Voter names are visible to QCO members</small>
+</div>
+<button type="button" id="addPoll" class="attach-image poll-add-btn">▤ Add poll</button>
 <div id="imagePreviewWrap" class="image-preview-wrap" hidden><img id="imagePreview" alt="Selected post image"><button type="button" id="removeImage" class="remove-image" aria-label="Remove selected image">×</button></div>
 <div class="composer-actions"><label class="attach-image">＋ Add photo<input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><small id="postCharCount">0 / 2000</small><button class="primary-btn" id="publishPost" type="submit">Publish post</button></div>
 <p id="composerMessage" class="message" role="status"></p>
@@ -29,5 +37,5 @@
 <div class="feed-tools"><input id="feedSearch" type="search" placeholder="Search posts or member names"><button id="refreshFeed" type="button" class="outline-btn">Refresh</button><button id="moderationToggle" type="button" class="outline-btn" hidden>Moderation</button></div><section id="moderationPanel" class="panel moderation-panel" hidden><h2>Reported posts</h2><button id="refreshReports" type="button" class="outline-btn">Refresh reports</button><div id="reportList"></div></section><div id="postFeed" class="post-feed"></div><button id="loadMorePosts" type="button" class="outline-btn load-more" hidden>Load more posts</button>
 </section>
 </main>
-<script type="module" src="connect.js?v=qco-connect-2"></script>
+<script type="module" src="connect.js?v=qco-connect-3"></script>
 </body></html>
