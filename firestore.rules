@@ -84,7 +84,10 @@ service cloud.firestore {
     && request.resource.data.content is string && request.resource.data.content.size() <= 2000
     && request.resource.data.imageUrl is string && request.resource.data.imagePath is string
     && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0);
-   allow update: if false;
+   allow update: if isConnectStudent() && resource.data.authorUid == request.auth.uid
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content','updatedAt'])
+    && request.resource.data.content is string && request.resource.data.content.size() <= 2000
+    && (request.resource.data.content.size() > 0 || resource.data.imageUrl.size() > 0);
    allow delete: if isAdmin() || (isConnectStudent() && resource.data.authorUid == request.auth.uid);
    match /likes/{uid}{
     allow read: if isConnectStudent() || isAdmin();
@@ -104,6 +107,20 @@ service cloud.firestore {
     allow update: if false;
     allow delete: if isAdmin() || (isConnectStudent() && resource.data.uid == request.auth.uid);
    }
+  }
+  match /connectReports/{reportId}{
+   allow create: if isConnectStudent()
+    && request.resource.data.keys().hasOnly(['postId','postAuthorUid','reporterUid','reporterName','reason','createdAt','status'])
+    && reportId == request.resource.data.postId + '_' + request.auth.uid
+    && request.resource.data.postId is string
+    && exists(/databases/$(database)/documents/connectPosts/$(request.resource.data.postId))
+    && request.resource.data.postAuthorUid == get(/databases/$(database)/documents/connectPosts/$(request.resource.data.postId)).data.authorUid
+    && request.resource.data.reporterUid == request.auth.uid
+    && request.resource.data.reporterName == connectName()
+    && request.resource.data.reason is string && request.resource.data.reason.size() >= 3 && request.resource.data.reason.size() <= 300
+    && request.resource.data.status == 'open';
+   allow read: if isAdmin();
+   allow update, delete: if isAdmin();
   }
   match /{document=**}{allow read,write: if false;}
  }
