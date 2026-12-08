@@ -78,12 +78,15 @@ service cloud.firestore {
   match /connectPosts/{postId}{
    allow read: if isConnectStudent() || isAdmin();
    allow create: if isConnectStudent()
-    && request.resource.data.keys().hasOnly(['authorUid','authorName','studentId','content','imageUrl','imagePath','createdAt'])
+    && request.resource.data.keys().hasOnly(['authorUid','authorName','studentId','content','imageUrl','imagePath','pollQuestion','pollOptions','createdAt'])
     && request.resource.data.authorUid == request.auth.uid
     && request.resource.data.authorName == connectName()
     && request.resource.data.content is string && request.resource.data.content.size() <= 2000
     && request.resource.data.imageUrl is string && request.resource.data.imagePath is string
-    && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0);
+    && request.resource.data.pollQuestion is string && request.resource.data.pollOptions is list
+    && request.resource.data.pollOptions.size() <= 6
+    && ((request.resource.data.pollQuestion.size() == 0 && request.resource.data.pollOptions.size() == 0) || (request.resource.data.pollQuestion.size() >= 3 && request.resource.data.pollQuestion.size() <= 180 && request.resource.data.pollOptions.size() >= 2))
+    && (request.resource.data.content.size() > 0 || request.resource.data.imageUrl.size() > 0 || request.resource.data.pollQuestion.size() > 0);
    allow update: if isConnectStudent() && resource.data.authorUid == request.auth.uid
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content','updatedAt'])
     && request.resource.data.content is string && request.resource.data.content.size() <= 2000
@@ -107,6 +110,20 @@ service cloud.firestore {
     allow update: if false;
     allow delete: if isAdmin() || (isConnectStudent() && resource.data.uid == request.auth.uid);
    }
+  }
+  match /connectPosts/{postId}/pollVotes/{uid}{
+   allow read: if isConnectStudent() || isAdmin();
+   allow create: if isConnectStudent() && uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['uid','voterName','optionIndex','createdAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.voterName == connectName()
+    && request.resource.data.optionIndex is int
+    && exists(/databases/$(database)/documents/connectPosts/$(postId))
+    && get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollQuestion is string
+    && get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollQuestion.size() >= 3
+    && request.resource.data.optionIndex >= 0
+    && request.resource.data.optionIndex < get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollOptions.size();
+   allow update, delete: if false;
   }
   match /connectReports/{reportId}{
    allow create: if isConnectStudent()
