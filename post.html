@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b55">
+<meta name="description" content="View a post shared by a member of the QCO Connect student community.">
+<title>Shared Post | QCO Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css?v=qco-connect-3"><link rel="stylesheet" href="connect.css?v=qco-connect-4">
+<style>
+body{background:#f3f6fb}.shared-wrap{width:min(760px,calc(100% - 32px));margin:42px auto}.shared-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.shared-brand{font-weight:800;color:#102b55;text-decoration:none;font-size:20px}.shared-brand span{display:block;font-size:9px;letter-spacing:2px;color:#718096}.shared-card{background:#fff;border:1px solid #e4eaf2;border-radius:12px;padding:22px;box-shadow:0 8px 30px #18365b0a}.shared-status{padding:24px;text-align:center;color:#607089}.shared-card .post-image{max-width:100%;border-radius:9px;margin-top:12px}.shared-card .post-content{white-space:pre-wrap;overflow-wrap:anywhere}.shared-card .post-head{display:flex;align-items:center;gap:10px}.shared-card .post-author{display:grid;gap:3px}.shared-card .post-author small{color:#8390a3}.shared-card .post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.shared-card button{cursor:pointer}.shared-comments{border-top:1px solid #e8edf4;margin-top:14px;padding-top:14px}.shared-comment{padding:9px 0;border-bottom:1px solid #edf1f6}.shared-comment b{font-size:12px}.shared-comment p{margin:4px 0;font-size:13px;white-space:pre-wrap}.shared-comment-form{display:flex;gap:8px;margin-top:12px}.shared-comment-form input{flex:1;min-width:0;padding:10px;border:1px solid #dce5f1;border-radius:7px}.shared-comment-form button,.shared-back{border:0;border-radius:7px;background:#102b55;color:#fff;padding:10px 14px;text-decoration:none;font-weight:700}.shared-poll{margin-top:14px;padding:14px;background:#f8faff;border:1px solid #dfe8f5;border-radius:9px}.shared-option{display:block;width:100%;text-align:left;margin:8px 0;padding:10px;border:1px solid #d9e3f1;background:#fff;border-radius:7px;color:#174c96}.shared-voters{font-size:11px;color:#74839a;margin:4px 0 8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body class="connect-body">
+<header class="portal-header connect-header">
+<a class="portal-brand" href="index.html"><b>Q</b><span>QCO<small>CONNECT</small></span></a>
+<nav class="connect-nav"><a href="connect.html" id="communityLink">Community</a></nav>
+<div class="header-user"><span id="sharedUserName">QCO Member</span></div>
+</header>
+<main class="shared-wrap">
+<div class="shared-top"><div class="shared-brand">QCO Connect<span>SHARED COMMUNITY POST</span></div><a class="shared-back" id="backToFeed" href="connect.html">Open Community</a></div>
+<div id="sharedStatus" class="shared-status">Loading shared post…</div>
+<article id="sharedPost" class="shared-card" hidden></article>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,limit,setDoc,deleteDoc,addDoc,serverTimestamp,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{firebaseConfig}from"./firebase-config.js";
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),postId=params.get("id"),olympiad=params.get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),auth=getAuth(olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app),db=getFirestore(app),root=$("sharedPost"),status=$("sharedStatus");
+$("backToFeed").href=olympiad?"connect.html?olympiadAuth=2027":"connect.html";
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+let user,profile,post;
+function showError(t){status.textContent=t;status.hidden=false;root.hidden=true}
+onAuthStateChanged(auth,async u=>{
+ if(!u){location.replace("login.html");return}
+ user=u;
+ try{
+  const ps=await getDoc(doc(db,"users",u.uid));
+  if(!ps.exists()||!["student","admin"].includes(ps.data().role)){await signOut(auth);location.replace("login.html");return}
+  profile=ps.data();$("sharedUserName").textContent=profile.name||"QCO Member";
+  if(!postId){showError("This shared post link is incomplete.");return}
+  const snap=await getDoc(doc(db,"connectPosts",postId));
+  if(!snap.exists()){showError("This post may have been deleted or the link is incorrect.");return}
+  post={id:snap.id,...snap.data()};renderPost();
+ }catch(e){showError("Could not open this post: "+(e.code||e.message))}
+});
+function renderPost(){
+ status.hidden=true;root.hidden=false;root.replaceChildren();
+ const head=el("div","post-head"),avatar=el("div","avatar",initials(post.authorName)),author=el("div","post-author");
+ author.append(el("b","",post.authorName||"QCO Student"),el("small","",post.createdAt?.toDate?.().toLocaleString()||"Recently posted"));
+ head.append(avatar,author);root.append(head);
+ if(post.content)root.append(el("p","post-content",post.content));
+ if(post.imageUrl){const img=el("img","post-image");img.src=post.imageUrl;img.alt="Post photo";root.append(img)}
+ if(post.pollQuestion&&Array.isArray(post.pollOptions)&&post.pollOptions.length>=2)renderPoll();
+ const stats=el("div","post-stats"),likeCount=el("span","","Loading likes…"),commentCount=el("span","","Loading comments…");stats.append(likeCount,commentCount);root.append(stats);
+ const actions=el("div","post-actions"),like=el("button","post-action","♡ Like"),comment=el("button","post-action","Comment"),share=el("button","post-action","↗ Share link");actions.append(like,comment,share);root.append(actions);
+ const comments=el("section","shared-comments");comments.hidden=true;root.append(comments);
+ refreshStats(like,likeCount,commentCount);
+ like.onclick=async()=>{like.disabled=true;try{const ref=doc(db,"connectPosts",post.id,"likes",user.uid),s=await getDoc(ref);if(s.exists())await deleteDoc(ref);else await setDoc(ref,{uid:user.uid,createdAt:serverTimestamp()});await refreshStats(like,likeCount,commentCount)}catch(e){alert("Like failed: "+(e.code||e.message))}finally{like.disabled=false}};
+ comment.onclick=()=>{comments.hidden=!comments.hidden;if(!comments.hidden)loadComments(comments,commentCount)};
+ share.onclick=async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:"QCO Connect post",url});else{await navigator.clipboard.writeText(url);alert("Link copied.")}}catch(e){if(e.name!=="AbortError")alert("Could not share the link.")}};
+}
+async function refreshStats(button,likes,comments){const [mine,ls,cs]=await Promise.all([getDoc(doc(db,"connectPosts",post.id,"likes",user.uid)),getDocs(collection(db,"connectPosts",post.id,"likes")),getDocs(collection(db,"connectPosts",post.id,"comments"))]);button.textContent=mine.exists()?"♥ Liked":"♡ Like";button.classList.toggle("liked",mine.exists());likes.textContent=ls.size+" likes";comments.textContent=cs.size+" comments"}
+async function loadComments(area,count){
+ area.replaceChildren(el("p","shared-status","Loading comments…"));
+ try{
+  const snap=await getDocs(query(collection(db,"connectPosts",post.id,"comments"),orderBy("createdAt","asc"),limit(50)));area.replaceChildren();
+  if(snap.empty)area.append(el("p","shared-status","No comments yet."));
+  snap.forEach(d=>{const v=d.data(),item=el("div","shared-comment");item.append(el("b","",v.authorName||"QCO member"),el("p","",v.text||""));area.append(item)});
+  const form=el("form","shared-comment-form"),input=el("input"),send=el("button","","Send");input.placeholder="Write a comment…";input.maxLength=500;input.required=true;send.type="submit";form.append(input,send);
+  form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;send.disabled=true;try{await addDoc(collection(db,"connectPosts",post.id,"comments"),{uid:user.uid,authorName:profile.name,text,createdAt:serverTimestamp()});await loadComments(area,count)}catch(err){alert("Comment failed: "+(err.code||err.message))}finally{send.disabled=false}};
+  area.append(form);count.textContent=snap.size+" comments";
+ }catch(e){area.textContent="Could not load comments: "+(e.code||e.message)}
+}
+async function renderPoll(){
+ const wrap=el("section","shared-poll"),title=el("h3","poll-question",post.pollQuestion),hint=el("p","poll-hint","Community poll · voter names are visible to members"),results=el("div","poll-results","Loading votes…");wrap.append(title,hint,results);root.append(wrap);
+ try{
+  const snap=await getDocs(collection(db,"connectPosts",post.id,"pollVotes")),votes=snap.docs.map(d=>({id:d.id,...d.data()})),mine=votes.find(v=>v.uid===user.uid);results.replaceChildren();
+  post.pollOptions.forEach((option,index)=>{const button=el("button","shared-option",(mine?(mine.optionIndex===index?"✓ Your vote: ":"Change vote to: "):"Vote: ")+option);button.disabled=!!mine&&mine.optionIndex===index;button.onclick=async()=>{button.disabled=true;try{const ref=doc(db,"connectPosts",post.id,"pollVotes",user.uid);if(mine)await updateDoc(ref,{optionIndex:index});else await setDoc(ref,{uid:user.uid,voterName:profile.name,optionIndex:index,createdAt:serverTimestamp()});renderPost()}catch(e){alert("Vote failed: "+(e.code||e.message));button.disabled=false}};const group=el("div");group.append(button);const voters=votes.filter(v=>v.optionIndex===index);if(voters.length)group.append(el("div","shared-voters",voters.map(v=>v.voterName||"QCO member").join(" · ")));group.append(el("small","poll-option-meta",voters.length+" votes"));results.append(group)});
+  results.append(el("p","poll-total",votes.length+" total votes"));
+ }catch(e){results.textContent="Could not load poll votes: "+(e.code||e.message)}
+}
+</script>
+</body></html>
