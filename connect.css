@@ -11,3 +11,14 @@
 .comment-replies{margin:9px 0 0 12px;padding-left:12px;border-left:2px solid #e3eaf4;display:grid;gap:8px}
 .comment-reply-item{background:#fff;border:1px solid #e8edf4;border-radius:7px;padding:9px 10px}
 .reply-form{margin-top:8px}
+
+/* Comment timestamps and like-member lists */
+.comment-time{font-size:9px;color:#94a3b8;margin-left:8px;font-weight:500}
+.post-likes-link{border:0;background:transparent;padding:0;color:#718096;font:inherit;font-size:10px;cursor:pointer}
+.post-likes-link:hover{text-decoration:underline;color:#174c96}
+.comment-like-count{border:0;background:transparent;cursor:pointer}
+.liker-list{display:grid;gap:6px;margin:8px 0;padding:10px 12px;background:#fff;border:1px solid #e3eaf4;border-radius:8px}
+.liker-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px}
+.liker-row b{color:#102b55;font-size:10px}
+.liker-row small,.liker-loading,.liker-empty{font-size:9px;color:#8794a8}
+.comment-head{align-items:center;gap:6px;flex-wrap:wrap}
