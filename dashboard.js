@@ -1,15 +1,15 @@
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,getDocs,query,where,setDoc,updateDoc,serverTimestamp,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {firebaseConfig,firebaseConfigured} from "./firebase-config.js";
+import {firebaseConfigured} from "./firebase-config.js";
+import {pickSession} from "./session.js?v=1";
 const $=id=>document.getElementById(id);
 let db;
 if(!firebaseConfigured){$("quizList").textContent="Firebase setup is required. See SETUP.md.";$("resultList").textContent="Firebase setup is required.";}
 else{
- const app=initializeApp(firebaseConfig);
  const isOlympiadSession=new URLSearchParams(location.search).get("olympiadAuth")==="2027";
- const olympiadApp=isOlympiadSession?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):null;
- const auth=getAuth(olympiadApp||app);db=getFirestore(app);
+ const {app,olympiad}=await pickSession();
+ const auth=getAuth(app);db=getFirestore(app);
+ if(olympiad)document.querySelector(".connect-launch a").href="connect.html?olympiadAuth=2027";
  $("logoutBtn").addEventListener("click",()=>signOut(auth).then(()=>location.replace(isOlympiadSession?"science-olympiad-2027-registration.html":"login.html")));
  $("profileForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button"),note=$("profileMessage");b.disabled=true;note.textContent="Saving profile…";try{const patch={name:$("editName").value.trim(),mobile:$("editMobile").value.trim(),school:$("editSchool").value.trim(),studentClass:$("editClass").value.trim(),updatedAt:serverTimestamp()};if(Object.values(patch).some(v=>typeof v==="string"&&!v))throw new Error("Please complete all profile fields.");await updateDoc(doc(db,"users",auth.currentUser.uid),patch);$("studentName").textContent=patch.name;$("welcomeName").textContent=patch.name.split(" ")[0];$("profileName").textContent=patch.name;note.textContent="Profile updated successfully.";note.className="message success"}catch(err){note.textContent="Could not update profile: "+err.message;note.className="message error"}finally{b.disabled=false}});
  onAuthStateChanged(auth,async user=>{

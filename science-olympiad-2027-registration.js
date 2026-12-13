@@ -15,6 +15,7 @@ let isOpen=false,activeAuth=null;
 function showMessage(text,error=false){message.className="so-message "+(error?"so-error":"so-success");message.textContent=text;}
 
 async function getSession(){
+  await Promise.all([auth.authStateReady(),olympiadAuth.authStateReady()]);
   // Preserve legacy anonymous Olympiad sessions created before this fix.
   if(auth.currentUser?.isAnonymous){activeAuth=auth;}
   else if(olympiadAuth.currentUser){activeAuth=olympiadAuth;}
@@ -35,7 +36,7 @@ try{
  if(isOpen){
   statusBox.textContent="Registration is open. Complete the form below.";
   statusBox.style.background="#e9f8ef";statusBox.style.color="#17633a";form.hidden=false;
-  const user=await getSession(),profile=await getDoc(doc(db,"users",user.uid));
+  const user=await getSession(),profile=await getDoc(doc(getFirestore(activeAuth.app),"users",user.uid));
   if(profile.exists()&&profile.data().registrationNumber){
    statusBox.textContent="You are already registered. Opening your dashboard…";
    location.replace(dashboardUrl());
@@ -49,14 +50,15 @@ form.addEventListener("submit",async e=>{
   const user=await getSession(),data=Object.fromEntries(new FormData(form).entries());
   for(const k of ["fullName","email","institution","studentClass","district","mobile"])data[k]=(data[k]||"").trim();
   data.email=data.email.toLowerCase();
-  const counterRef=doc(db,"counters","scienceOlympiad2027");
-  const registrationNumber=await runTransaction(db,async tx=>{
-   const counter=await tx.get(counterRef),userRef=doc(db,"users",user.uid),profile=await tx.get(userRef);
+  const sdb=getFirestore(activeAuth.app);
+  const counterRef=doc(sdb,"counters","scienceOlympiad2027");
+  const registrationNumber=await runTransaction(sdb,async tx=>{
+   const counter=await tx.get(counterRef),userRef=doc(sdb,"users",user.uid),profile=await tx.get(userRef);
    const next=(counter.exists()?Number(counter.data().count)||0:0)+1,id="QCO-SO27-"+String(next).padStart(3,"0");
    if(profile.exists())throw new Error(profile.data().registrationNumber?"This account already has a Science Olympiad registration.":"This account already has a QCO profile. Please contact QCO support.");
    const record={...data,uid:user.uid,registrationNumber:id,status:"pending",createdAt:serverTimestamp()};
    tx.set(counterRef,{count:next,updatedAt:serverTimestamp()});
-   tx.set(doc(db,"scienceOlympiad2027Registrations",id),record);
+   tx.set(doc(sdb,"scienceOlympiad2027Registrations",id),record);
    tx.set(userRef,{uid:user.uid,role:"student",name:data.fullName,email:data.email,mobile:data.mobile,school:data.institution,studentClass:data.studentClass,category:data.category,district:data.district,registrationNumber:id,accountType:"science-olympiad-2027",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
    return id;
   });
