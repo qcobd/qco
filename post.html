@@ -24,11 +24,10 @@ body{background:#f3f6fb}.shared-wrap{width:min(760px,calc(100% - 32px));margin:4
 <article id="sharedPost" class="shared-card" hidden></article>
 </main>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,limit,setDoc,deleteDoc,addDoc,serverTimestamp,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import{firebaseConfig}from"./firebase-config.js";
-const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),postId=params.get("id"),olympiad=params.get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),auth=getAuth(olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app),db=getFirestore(app),root=$("sharedPost"),status=$("sharedStatus");
+import{pickSession}from"./session.js?v=1";
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),postId=params.get("id"),{app,olympiad}=await pickSession(),auth=getAuth(app),db=getFirestore(app),root=$("sharedPost"),status=$("sharedStatus");
 $("backToFeed").href=olympiad?"connect.html?olympiadAuth=2027":"connect.html";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
@@ -59,7 +58,7 @@ function renderPost(){
  const actions=el("div","post-actions"),like=el("button","post-action","♡ Like"),comment=el("button","post-action","Comment"),share=el("button","post-action","↗ Share link");actions.append(like,comment,share);root.append(actions);
  const comments=el("section","shared-comments");comments.hidden=true;root.append(comments);
  refreshStats(like,likeCount,commentCount);
- like.onclick=async()=>{like.disabled=true;try{const ref=doc(db,"connectPosts",post.id,"likes",user.uid),s=await getDoc(ref);if(s.exists())await deleteDoc(ref);else await setDoc(ref,{uid:user.uid,createdAt:serverTimestamp()});await refreshStats(like,likeCount,commentCount)}catch(e){alert("Like failed: "+(e.code||e.message))}finally{like.disabled=false}};
+ like.onclick=async()=>{like.disabled=true;try{const ref=doc(db,"connectPosts",post.id,"likes",user.uid),s=await getDoc(ref);if(s.exists())await deleteDoc(ref);else await setDoc(ref,{uid:user.uid,userName:profile.name,createdAt:serverTimestamp()});await refreshStats(like,likeCount,commentCount)}catch(e){alert("Like failed: "+(e.code||e.message))}finally{like.disabled=false}};
  comment.onclick=()=>{comments.hidden=!comments.hidden;if(!comments.hidden)loadComments(comments,commentCount)};
  share.onclick=async()=>{const url=location.href;if(navigator.share){try{await navigator.share({title:"QCO Connect post",url});return}catch(e){if(e.name==="AbortError")return}}let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);copied=true}}catch{}if(!copied){try{const field=el("textarea");field.value=url;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();copied=document.execCommand("copy");field.remove()}catch{}}alert(copied?"Link copied. You can now paste and share it.":"Could not copy the link. Please copy this address manually: "+url)};
 }
