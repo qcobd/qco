@@ -151,7 +151,7 @@ service cloud.firestore {
     && request.resource.data.optionIndex is int
     && request.resource.data.optionIndex >= 0
     && request.resource.data.optionIndex < get(/databases/$(database)/documents/connectPosts/$(postId)).data.pollOptions.size();
-   allow delete: if false;
+   allow delete: if (isConnectStudent() || isAdmin()) && uid == request.auth.uid;
   }
   match /connectReports/{reportId}{
    allow create: if isConnectStudent()
