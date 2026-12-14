@@ -3,7 +3,7 @@ import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasej
 import{getFirestore,doc,getDoc,collection,addDoc,setDoc,deleteDoc,getDocs,query,orderBy,limit,serverTimestamp,updateDoc,startAfter}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{getStorage,ref,uploadBytes,getDownloadURL,deleteObject}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import{firebaseConfig}from"./firebase-config.js";
-const $=id=>document.getElementById(id),olympiad=new URLSearchParams(location.search).get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),auth=getAuth(olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app),db=getFirestore(app),storage=getStorage(app);
+const $=id=>document.getElementById(id),olympiad=new URLSearchParams(location.search).get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),activeApp=olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app,auth=getAuth(activeApp),db=getFirestore(activeApp),storage=getStorage(app);
 $("dashboardLink").href=olympiad?"student.html?olympiadAuth=2027":"student.html";$("connectLogout").onclick=async()=>{await signOut(auth);location.replace("login.html")};
 let user,profile,file,posts=[],lastDoc=null,more=true,busy=false;const feed=$("postFeed"),status=$("feedStatus"),node=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase(),time=t=>t?.toDate?.().toLocaleString()||"Just now",admin=()=>profile?.role==="admin";
 function stamp(t){return t?.toDate?.().toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})||"সময় পাওয়া যায়নি"}
