@@ -123,7 +123,7 @@ service cloud.firestore {
     }
     match /replies/{replyId}{
      allow read: if isConnectStudent() || isAdmin();
-     allow create: if isConnectStudent()
+     allow create: if (isConnectStudent() || isAdmin())
       && request.resource.data.keys().hasOnly(['uid','authorName','text','createdAt'])
       && request.resource.data.uid == request.auth.uid
       && request.resource.data.authorName == connectName()
