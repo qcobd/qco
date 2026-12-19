@@ -19,7 +19,7 @@ service cloud.firestore {
       && request.resource.data.registrationNumber is string
       && getAfter(/databases/$(database)/documents/scienceOlympiad2027Registrations/$(request.resource.data.registrationNumber)).data.uid==userId));
    allow read: if signedIn() && (request.auth.uid==userId || isAdmin());
-   allow update: if isAdmin() || (signedIn() && request.auth.uid==userId && request.resource.data.role==resource.data.role && request.resource.data.uid==resource.data.uid && request.resource.data.email==resource.data.email && request.resource.data.keys().hasOnly(['uid','studentId','name','email','mobile','school','studentClass','role','createdAt','updatedAt']))
+   allow update: if isAdmin() || (signedIn() && request.auth.uid==userId && request.resource.data.role==resource.data.role && request.resource.data.uid==resource.data.uid && request.resource.data.email==resource.data.email && request.resource.data.get('registrationNumber', null)==resource.data.get('registrationNumber', null) && request.resource.data.get('accountType', null)==resource.data.get('accountType', null) && request.resource.data.get('category', null)==resource.data.get('category', null) && request.resource.data.keys().hasOnly(['uid','studentId','name','email','mobile','school','studentClass','role','createdAt','updatedAt','category','district','registrationNumber','accountType']))
     ;
    allow delete: if isAdmin();
   }
