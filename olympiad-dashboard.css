@@ -55,3 +55,5 @@ body.olympiad-mode .o-message.error{color:#c83f49}
 body.olympiad-mode .o-message.success{color:#23845f}
 @media(max-width:760px){body.olympiad-mode .olympiad-grid{grid-template-columns:1fr}body.olympiad-mode .hero-top{display:block}body.olympiad-mode .reg-pill{margin-top:14px}body.olympiad-mode .o-card{padding:18px}}
 @media(max-width:430px){body.olympiad-mode .profile-fields{grid-template-columns:1fr}body.olympiad-mode .countdown{gap:5px}body.olympiad-mode .time-unit{padding:10px 3px}body.olympiad-mode .o-stat-grid{gap:6px}body.olympiad-mode .o-stat{padding:10px}body.olympiad-mode .o-stat strong{font-size:14px}}
+
+@media print{body.olympiad-mode{background:#fff}body.olympiad-mode .portal-header,body.olympiad-mode .o-actions,body.olympiad-mode #olympiadProfileForm button{display:none!important}body.olympiad-mode .dashboard{width:100%;padding:0}body.olympiad-mode .o-card,body.olympiad-mode .olympiad-hero{break-inside:avoid;box-shadow:none}body.olympiad-mode .olympiad-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
