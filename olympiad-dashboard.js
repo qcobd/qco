@@ -9,7 +9,7 @@ const auth = getAuth(authApp);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const root = $("dashboardRoot");
-const EXAM_FALLBACK = new Date("2027-01-02T10:00:00+06:00");
+const EXAM_FALLBACK = new Date("2027-01-02T00:00:00+06:00");
 let countdownTimer = null;
 let currentProfile = null;
 let currentUser = null;
