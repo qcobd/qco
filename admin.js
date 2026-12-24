@@ -57,21 +57,21 @@ async function loadLearningQuestions(){
    const info=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small");
    title.textContent=d.question||"Question";meta.textContent=(labels[d.subject]||d.subject)+" · "+(d.published?"Published":"Draft");
    info.append(title,meta);const actions=document.createElement("div");actions.className="quiz-actions";
-   const toggle=document.createElement("button");toggle.type="button";toggle.className="outline-btn";toggle.textContent=d.published?"অPublished করুন":"Publish";
-   toggle.onclick=async()=>{toggle.disabled=true;try{await updateDoc(doc(db,"learningQuestions",s.id),{published:!d.published,updatedAt:serverTimestamp()});await loadLearningQuestions()}catch(e){alert("Questionের অবস্থা বদলানো যায়নি: "+e.message);toggle.disabled=false}};
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="outline-btn";toggle.textContent=d.published?"Unpublish":"Publish";
+   toggle.onclick=async()=>{toggle.disabled=true;try{await updateDoc(doc(db,"learningQuestions",s.id),{published:!d.published,updatedAt:serverTimestamp()});await loadLearningQuestions()}catch(e){alert("Could not update question status: "+e.message);toggle.disabled=false}};
    const del=document.createElement("button");del.type="button";del.className="text-danger";del.textContent="Delete";
-   del.onclick=async()=>{if(!confirm("এই Questionটি স্থায়ীভাবে মুছে ফেলবেন?"))return;del.disabled=true;try{await deleteDoc(doc(db,"learningQuestions",s.id));await loadLearningQuestions()}catch(e){alert("Question মুছতে সমস্যা হয়েছে: "+e.message);del.disabled=false}};
+   del.onclick=async()=>{if(!confirm("Are you sure you want to permanently delete this question?"))return;del.disabled=true;try{await deleteDoc(doc(db,"learningQuestions",s.id));await loadLearningQuestions()}catch(e){alert("Could not delete question: "+e.message);del.disabled=false}};
    actions.append(toggle,del);row.append(info,actions);root.append(row);
   });
- }catch(e){root.textContent="Question লোড করা যায়নি: "+(e.code||e.message)}
+ }catch(e){root.textContent="Could not load questions: "+(e.code||e.message)}
 }
 async function saveLearningQuestion(e){
  e.preventDefault();const form=e.currentTarget,button=$("saveLearningQuestion"),note=$("learningQuestionMessage");
  const subject=$("learningSubject").value,question=$("learningQuestionText").value.trim(),options=[0,1,2,3].map(i=>$("learningOption"+i).value.trim()),correctIndex=Number($("learningCorrect").value),explanation=$("learningExplanation").value.trim(),published=$("learningPublished").checked;
- if(!question||options.some(x=>!x)||!explanation){note.textContent="Question, চারটি বিকল্প ও ব্যাখ্যা পূরণ করুন।";note.className="message error";return}
- button.disabled=true;note.textContent="Question সংরক্ষণ হচ্ছে…";
- try{await addDoc(collection(db,"learningQuestions"),{subject,question,options,correctIndex,explanation,published,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});form.reset();$("learningPublished").checked=true;note.textContent="Question সফলভাবে সংরক্ষণ হয়েছে।";note.className="message success";await loadLearningQuestions()}
- catch(err){note.textContent="Question সংরক্ষণ করা যায়নি: "+(err.code||err.message);note.className="message error"}
+ if(!question||options.some(x=>!x)||!explanation){note.textContent="Please complete the question, all four options and the explanation.";note.className="message error";return}
+ button.disabled=true;note.textContent="Saving question…";
+ try{await addDoc(collection(db,"learningQuestions"),{subject,question,options,correctIndex,explanation,published,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});form.reset();$("learningPublished").checked=true;note.textContent="Question saved successfully.";note.className="message success";await loadLearningQuestions()}
+ catch(err){note.textContent="Could not save question: "+(err.code||err.message);note.className="message error"}
  finally{button.disabled=false}
 }
 async function saveQuiz(e){
