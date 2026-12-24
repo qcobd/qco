@@ -46,32 +46,32 @@ async function loadAdminData(){
  quizzes.docs.forEach(s=>{const d=s.data(),row=document.createElement("div");row.className="quiz-library-row";const info=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small");title.textContent=d.title||"Untitled quiz";meta.textContent=(d.questionCount||0)+" questions · "+(d.totalMarks||d.questionCount||0)+" marks · "+(d.durationMinutes||"—")+" minutes · "+(d.published?"Published":"Draft");info.append(title,meta);const actions=document.createElement("div");actions.className="quiz-actions";const toggle=document.createElement("button");toggle.className="outline-btn";toggle.textContent=d.published?"Unpublish":"Publish";toggle.onclick=()=>changePublish(s.id,!d.published);const del=document.createElement("button");del.className="text-danger";del.textContent="Delete";del.onclick=()=>deleteQuiz(s.id,d.title||"this quiz");const link=document.createElement("a");link.className="outline-btn";link.textContent="Exam link";link.href=new URL("exam.html?id="+encodeURIComponent(s.id),location.href).toString();link.target="_blank";link.rel="noopener";actions.append(link,toggle,del);row.append(info,actions);root.append(row)});
 }
 async function loadLearningQuestions(){
- const root=$("learningQuestionLibrary");if(!root)return;root.textContent="প্রশ্ন লোড হচ্ছে…";
+ const root=$("learningQuestionLibrary");if(!root)return;root.textContent="Loading questions…";
  try{
   const snap=await getDocs(query(collection(db,"learningQuestions"),limit(500)));
   root.replaceChildren();
-  if(snap.empty){root.textContent="এখনো কোনো অনুশীলনের প্রশ্ন যোগ করা হয়নি।";return}
-  const labels={general:"সাধারণ জ্ঞান",science:"বিজ্ঞান",math:"গণিত",ict:"তথ্য ও যোগাযোগ প্রযুক্তি"};
+  if(snap.empty){root.textContent="No practice questions have been added yet.";return}
+  const labels={general:"General Knowledge",science:"Science",math:"Mathematics",ict:"Information & Communication Technology"};
   snap.docs.sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0)).forEach(s=>{
    const d=s.data(),row=document.createElement("div");row.className="quiz-library-row";
    const info=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small");
-   title.textContent=d.question||"প্রশ্ন";meta.textContent=(labels[d.subject]||d.subject)+" · "+(d.published?"প্রকাশিত":"খসড়া");
+   title.textContent=d.question||"Question";meta.textContent=(labels[d.subject]||d.subject)+" · "+(d.published?"Published":"Draft");
    info.append(title,meta);const actions=document.createElement("div");actions.className="quiz-actions";
-   const toggle=document.createElement("button");toggle.type="button";toggle.className="outline-btn";toggle.textContent=d.published?"অপ্রকাশিত করুন":"প্রকাশ করুন";
-   toggle.onclick=async()=>{toggle.disabled=true;try{await updateDoc(doc(db,"learningQuestions",s.id),{published:!d.published,updatedAt:serverTimestamp()});await loadLearningQuestions()}catch(e){alert("প্রশ্নের অবস্থা বদলানো যায়নি: "+e.message);toggle.disabled=false}};
-   const del=document.createElement("button");del.type="button";del.className="text-danger";del.textContent="মুছুন";
-   del.onclick=async()=>{if(!confirm("এই প্রশ্নটি স্থায়ীভাবে মুছে ফেলবেন?"))return;del.disabled=true;try{await deleteDoc(doc(db,"learningQuestions",s.id));await loadLearningQuestions()}catch(e){alert("প্রশ্ন মুছতে সমস্যা হয়েছে: "+e.message);del.disabled=false}};
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="outline-btn";toggle.textContent=d.published?"অPublished করুন":"Publish";
+   toggle.onclick=async()=>{toggle.disabled=true;try{await updateDoc(doc(db,"learningQuestions",s.id),{published:!d.published,updatedAt:serverTimestamp()});await loadLearningQuestions()}catch(e){alert("Questionের অবস্থা বদলানো যায়নি: "+e.message);toggle.disabled=false}};
+   const del=document.createElement("button");del.type="button";del.className="text-danger";del.textContent="Delete";
+   del.onclick=async()=>{if(!confirm("এই Questionটি স্থায়ীভাবে মুছে ফেলবেন?"))return;del.disabled=true;try{await deleteDoc(doc(db,"learningQuestions",s.id));await loadLearningQuestions()}catch(e){alert("Question মুছতে সমস্যা হয়েছে: "+e.message);del.disabled=false}};
    actions.append(toggle,del);row.append(info,actions);root.append(row);
   });
- }catch(e){root.textContent="প্রশ্ন লোড করা যায়নি: "+(e.code||e.message)}
+ }catch(e){root.textContent="Question লোড করা যায়নি: "+(e.code||e.message)}
 }
 async function saveLearningQuestion(e){
  e.preventDefault();const form=e.currentTarget,button=$("saveLearningQuestion"),note=$("learningQuestionMessage");
  const subject=$("learningSubject").value,question=$("learningQuestionText").value.trim(),options=[0,1,2,3].map(i=>$("learningOption"+i).value.trim()),correctIndex=Number($("learningCorrect").value),explanation=$("learningExplanation").value.trim(),published=$("learningPublished").checked;
- if(!question||options.some(x=>!x)||!explanation){note.textContent="প্রশ্ন, চারটি বিকল্প ও ব্যাখ্যা পূরণ করুন।";note.className="message error";return}
- button.disabled=true;note.textContent="প্রশ্ন সংরক্ষণ হচ্ছে…";
- try{await addDoc(collection(db,"learningQuestions"),{subject,question,options,correctIndex,explanation,published,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});form.reset();$("learningPublished").checked=true;note.textContent="প্রশ্ন সফলভাবে সংরক্ষণ হয়েছে।";note.className="message success";await loadLearningQuestions()}
- catch(err){note.textContent="প্রশ্ন সংরক্ষণ করা যায়নি: "+(err.code||err.message);note.className="message error"}
+ if(!question||options.some(x=>!x)||!explanation){note.textContent="Question, চারটি বিকল্প ও ব্যাখ্যা পূরণ করুন।";note.className="message error";return}
+ button.disabled=true;note.textContent="Question সংরক্ষণ হচ্ছে…";
+ try{await addDoc(collection(db,"learningQuestions"),{subject,question,options,correctIndex,explanation,published,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});form.reset();$("learningPublished").checked=true;note.textContent="Question সফলভাবে সংরক্ষণ হয়েছে।";note.className="message success";await loadLearningQuestions()}
+ catch(err){note.textContent="Question সংরক্ষণ করা যায়নি: "+(err.code||err.message);note.className="message error"}
  finally{button.disabled=false}
 }
 async function saveQuiz(e){
