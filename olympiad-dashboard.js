@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
@@ -8,8 +8,8 @@ const olympiadApp = initializeApp(firebaseConfig, "QCOScienceOlympiad2027");
 const defaultAuth = getAuth(defaultApp);
 const olympiadAuth = getAuth(olympiadApp);
 // Support both the original default-app anonymous sessions and the later named-app sessions.
-const auth = olympiadAuth.currentUser?.isAnonymous ? olympiadAuth : defaultAuth;
-const db = getFirestore(auth.app, "(default)");
+let auth=null,db=null;
+function waitForAuth(instance){return new Promise(resolve=>{const stop=onAuthStateChanged(instance,user=>{stop();resolve(user);});});}
 const $ = id => document.getElementById(id);
 const root = $("dashboardRoot");
 const EXAM_FALLBACK = new Date("2027-01-02T00:00:00+06:00");
@@ -139,7 +139,7 @@ async function boot(user){
  currentUser=user;
  const profileSnap=await getDoc(doc(db,"users",user.uid));
  if(!profileSnap.exists()||profileSnap.data().role!=="student"||profileSnap.data().accountType!=="science-olympiad-2027"){
-  await signOut(auth);location.replace("science-olympiad-2027-registration.html");return;
+  root.innerHTML='<section class="o-card"><h2>No Science Olympiad registration found</h2><p>This browser session is not linked to a Science Olympiad 2027 registration.</p><a class="o-btn" href="science-olympiad-2027-registration.html">Open Registration</a></section>';return;
  }
  currentProfile=profileSnap.data();
  let examDate=EXAM_FALLBACK;
@@ -150,6 +150,9 @@ async function boot(user){
 if(!firebaseConfigured){root.innerHTML='<div class="o-empty">QCO portal configuration is incomplete. Please contact QCO.</div>';}
 else (async()=>{
  try{
+  const [defaultUser,namedUser]=await Promise.all([waitForAuth(defaultAuth),waitForAuth(olympiadAuth)]);
+  auth=namedUser?.isAnonymous?olympiadAuth:(defaultUser?.isAnonymous?defaultAuth:olympiadAuth);
+  db=getFirestore(auth.app,"(default)");
   const user=auth.currentUser || (await signInAnonymously(auth)).user;
   await boot(user);
  }catch(e){console.error(e);root.innerHTML='<div class="o-empty">Your participant session could not be opened. Please refresh or contact QCO support.</div>';}
