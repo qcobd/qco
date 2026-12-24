@@ -26,7 +26,7 @@ async function getSession(){
 }
 
 function dashboardUrl(){
-  return activeAuth===olympiadAuth?"student.html?olympiadAuth=2027":"student.html";
+  return "student.html?olympiadAuth=2027";
 }
 
 try{
