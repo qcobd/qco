@@ -40,7 +40,8 @@ import{firebaseConfig}from"./firebase-config.js";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),postId=params.get("id"),olympiad=params.get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),auth=getAuth(olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app),db=getFirestore(app),root=$("sharedPost"),status=$("sharedStatus");
 $("backToFeed").href=olympiad?"connect.html?olympiadAuth=2027":"connect.html";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
-const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();\nasync function refreshSharedNames(root){for(const el of root.querySelectorAll("[data-user-uid]")){const uid=el.dataset.userUid;if(!uid)continue;if(uid===user?.uid){el.textContent=connectDisplayName();continue}try{const s=await getDoc(doc(db,"users",uid));if(s.exists())el.textContent=s.data().name||s.data().displayName||"QCO সদস্য"}catch(e){console.warn("Could not refresh member name",e)}}}
+const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+async function refreshSharedNames(root){for(const el of root.querySelectorAll("[data-user-uid]")){const uid=el.dataset.userUid;if(!uid)continue;if(uid===user?.uid){el.textContent=connectDisplayName();continue}try{const s=await getDoc(doc(db,"users",uid));if(s.exists())el.textContent=s.data().name||s.data().displayName||"QCO সদস্য"}catch(e){console.warn("Could not refresh member name",e)}}}
 let user,profile,post;const connectDisplayName=()=>profile?.name||user?.displayName||"QCO সদস্য";
 function showError(t){status.textContent=t;status.hidden=false;root.hidden=true}
 onAuthStateChanged(auth,async u=>{
