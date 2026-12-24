@@ -3,10 +3,10 @@ import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/fi
 import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
-const app = initializeApp(firebaseConfig, "QCOScienceOlympiadDashboard");
 const authApp = initializeApp(firebaseConfig, "QCOScienceOlympiad2027");
 const auth = getAuth(authApp);
-const db = getFirestore(app);
+// Firestore must use the same Firebase app instance as the active Olympiad Auth session.
+const db = getFirestore(authApp, "(default)");
 const $ = id => document.getElementById(id);
 const root = $("dashboardRoot");
 const EXAM_FALLBACK = new Date("2027-01-02T00:00:00+06:00");
