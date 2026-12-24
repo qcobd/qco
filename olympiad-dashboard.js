@@ -1,12 +1,15 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
-const authApp = initializeApp(firebaseConfig, "QCOScienceOlympiad2027");
-const auth = getAuth(authApp);
-// Firestore must use the same Firebase app instance as the active Olympiad Auth session.
-const db = getFirestore(authApp, "(default)");
+const defaultApp = initializeApp(firebaseConfig);
+const olympiadApp = initializeApp(firebaseConfig, "QCOScienceOlympiad2027");
+const defaultAuth = getAuth(defaultApp);
+const olympiadAuth = getAuth(olympiadApp);
+// Support both the original default-app anonymous sessions and the later named-app sessions.
+const auth = olympiadAuth.currentUser?.isAnonymous ? olympiadAuth : defaultAuth;
+const db = getFirestore(auth.app, "(default)");
 const $ = id => document.getElementById(id);
 const root = $("dashboardRoot");
 const EXAM_FALLBACK = new Date("2027-01-02T00:00:00+06:00");
@@ -54,7 +57,6 @@ function renderShell(profile, user, examDate){
  <section class="o-card o-section"><div class="o-eyebrow">QUICK ACCESS</div><h2>QCO Student Services</h2><div class="o-actions"><a class="o-btn" href="connect.html">Open QCO Connect →</a><a class="o-btn secondary" href="index.html">QCO Website</a><a class="o-btn secondary" href="mailto:official.qco.bd@gmail.com?subject=QCO%20Science%20Olympiad%202027%20Support">Contact QCO</a></div></section>
  <div class="o-footer">Quiz Competition Organization (QCO) · Established 2025</div>`;
  $("studentName").textContent=name;
- $("logoutBtn").addEventListener("click", async()=>{await signOut(auth);location.replace("science-olympiad-2027-registration.html")});
  $("printProfileBtn").addEventListener("click",()=>window.print());
  $("refreshBtn").addEventListener("click",()=>location.reload());
  $("resetProfileBtn").addEventListener("click",()=>fillForm(profile,user));
@@ -145,7 +147,9 @@ async function boot(user){
  await Promise.all([loadNotices(),loadResults(user.uid)]);
 }
 if(!firebaseConfigured){root.innerHTML='<div class="o-empty">QCO portal configuration is incomplete. Please contact QCO.</div>';}
-else onAuthStateChanged(auth,async user=>{
- if(!user){location.replace("science-olympiad-2027-registration.html");return;}
- try{await boot(user);}catch(e){console.error(e);root.innerHTML='<div class="o-empty">Dashboard could not be loaded. Please refresh or contact QCO support.</div>';}
-});
+else (async()=>{
+ try{
+  const user=auth.currentUser || (await signInAnonymously(auth)).user;
+  await boot(user);
+ }catch(e){console.error(e);root.innerHTML='<div class="o-empty">Your participant session could not be opened. Please refresh or contact QCO support.</div>';}
+})();
