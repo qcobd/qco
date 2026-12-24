@@ -2,12 +2,44 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/11.8.0/firebase-app
 import{getFirestore,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const app=initializeApp(firebaseConfig),db=getFirestore(app);
-const bank={general:[{q:"বাংলাদেশের জাতীয় ফুল কোনটি?",o:["গোলাপ","শাপলা","জবা","বেলি"],a:1,e:"শাপলা বাংলাদেশের জাতীয় ফুল।"},{q:"বাংলাদেশের স্বাধীনতা দিবস কবে?",o:["২১ ফেব্রুয়ারি","২৬ মার্চ","১৬ ডিসেম্বর","১৪ এপ্রিল"],a:1,e:"২৬ মার্চ বাংলাদেশের স্বাধীনতা দিবস।"},{q:"জাতিসংঘ প্রতিষ্ঠিত হয় কত সালে?",o:["১৯৪৫","১৯৪৭","১৯৫২","১৯৬০"],a:0,e:"জাতিসংঘ ১৯৪৫ সালের ২৪ অক্টোবর প্রতিষ্ঠিত হয়।"},{q:"বাংলাদেশের জাতীয় স্মৃতিসৌধ কোথায়?",o:["সাভার","কুমিল্লা","চট্টগ্রাম","রাজশাহী"],a:0,e:"জাতীয় স্মৃতিসৌধ ঢাকার সাভারে অবস্থিত।"},{q:"বিশ্ব পরিবেশ দিবস পালিত হয় কবে?",o:["৫ জুন","২২ এপ্রিল","১৬ সেপ্টেম্বর","১ মে"],a:0,e:"প্রতি বছর ৫ জুন বিশ্ব পরিবেশ দিবস পালিত হয়।"},{q:"বাংলাদেশের মুদ্রার নাম কী?",o:["রুপি","টাকা","দিনার","রিয়াল"],a:1,e:"বাংলাদেশের সরকারি মুদ্রা হলো টাকা।"}],science:[{q:"উদ্ভিদ সালোকসংশ্লেষণের সময় কোন গ্যাস গ্রহণ করে?",o:["অক্সিজেন","কার্বন ডাই-অক্সাইড","নাইট্রোজেন","হাইড্রোজেন"],a:1,e:"উদ্ভিদ কার্বন ডাই-অক্সাইড গ্রহণ করে এবং অক্সিজেন ছাড়ে।"},{q:"মানবদেহে রক্ত পাম্প করে কোন অঙ্গ?",o:["ফুসফুস","যকৃত","হৃদপিণ্ড","কিডনি"],a:2,e:"হৃদপিণ্ড সংকোচন-প্রসারণের মাধ্যমে রক্ত সঞ্চালন করে।"},{q:"পানির রাসায়নিক সংকেত কী?",o:["CO₂","O₂","H₂O","NaCl"],a:2,e:"পানির একটি অণুতে দুইটি হাইড্রোজেন ও একটি অক্সিজেন পরমাণু থাকে।"},{q:"আলোর বেগ সবচেয়ে বেশি কোন মাধ্যমে?",o:["বায়ু","পানি","কাচ","শূন্যস্থান"],a:3,e:"শূন্যস্থানে আলোর বেগ প্রায় ৩ লক্ষ কিলোমিটার/সেকেন্ড।"},{q:"ভিটামিন C-এর ভালো উৎস কোনটি?",o:["লেবু","চাল","মাছ","ডিম"],a:0,e:"লেবুসহ বিভিন্ন টক ফল ভিটামিন C-এর উৎস।"},{q:"পৃথিবীর প্রাকৃতিক উপগ্রহ কোনটি?",o:["মঙ্গল","চাঁদ","সূর্য","শুক্র"],a:1,e:"চাঁদ পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ।"}],math:[{q:"১২ × ৮ = কত?",o:["৮৪","৯৬","১০৮","১১২"],a:1,e:"১২ × ৮ = ৯৬।"},{q:"একটি ত্রিভুজের তিন কোণের সমষ্টি কত?",o:["৯০°","১৮০°","২৭০°","৩৬০°"],a:1,e:"ত্রিভুজের অন্তঃকোণগুলোর সমষ্টি ১৮০°।"},{q:"২০০-এর ২৫% কত?",o:["২৫","৪০","৫০","৭৫"],a:2,e:"২০০ × ২৫/১০০ = ৫০।"},{q:"√১৪৪ = কত?",o:["১০","১১","১২","১৪"],a:2,e:"১২ × ১২ = ১৪৪, তাই বর্গমূল ১২।"},{q:"এক ডজন সমান কতটি?",o:["১০","১২","১৫","২০"],a:1,e:"এক ডজন মানে ১২টি।"},{q:"৩/৪-এর দশমিক রূপ কোনটি?",o:["০.২৫","০.৫","০.৭৫","১.২৫"],a:2,e:"৩ ÷ ৪ = ০.৭৫।"}],ict:[{q:"CPU-এর পূর্ণরূপ কী?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],a:0,e:"CPU-এর পূর্ণরূপ Central Processing Unit।"},{q:"নিচের কোনটি ইনপুট ডিভাইস?",o:["মনিটর","প্রিন্টার","কিবোর্ড","স্পিকার"],a:2,e:"কিবোর্ড দিয়ে কম্পিউটারে তথ্য ইনপুট দেওয়া হয়।"},{q:"ওয়েব পেজ তৈরির মূল মার্কআপ ভাষা কোনটি?",o:["HTML","HTTP","FTP","SQL"],a:0,e:"HTML ওয়েব পেজের কাঠামো তৈরি করে।"},{q:"১ বাইটে কত বিট?",o:["৪","৮","১৬","৩২"],a:1,e:"এক বাইটে ৮ বিট থাকে।"},{q:"নিরাপদ পাসওয়ার্ডের ভালো বৈশিষ্ট্য কোনটি?",o:["নিজের নাম","জন্মতারিখ","ছোট ও সহজ শব্দ","দীর্ঘ ও অনন্য পাসফ্রেজ"],a:3,e:"দীর্ঘ, অনন্য পাসফ্রেজ ব্যবহার করা এবং একাধিক সাইটে একই পাসওয়ার্ড না রাখা ভালো অভ্যাস।"},{q:"URL সাধারণত কী নির্দেশ করে?",o:["ওয়েব ঠিকানা","কম্পিউটারের মেমোরি","প্রিন্টারের ধরন","ফাইলের আকার"],a:0,e:"URL হলো কোনো অনলাইন রিসোর্সের ঠিকানা।"}]};
-const labels={general:"সাধারণ জ্ঞান",science:"বিজ্ঞান",math:"গণিত",ict:"তথ্য ও যোগাযোগ প্রযুক্তি"},$=id=>document.getElementById(id);
+const bank={
+general:[
+{q:"What is the national flower of Bangladesh?",o:["Rose","Water lily","Hibiscus","Jasmine"],a:1,e:"The water lily (Shapla) is the national flower of Bangladesh."},
+{q:"When is the Independence Day of Bangladesh?",o:["21 February","26 March","16 December","14 April"],a:1,e:"Bangladesh celebrates Independence Day on 26 March."},
+{q:"In which year was the United Nations established?",o:["1945","1947","1952","1960"],a:0,e:"The United Nations was established on 24 October 1945."},
+{q:"Where is the National Martyrs' Memorial of Bangladesh located?",o:["Savar","Cumilla","Chattogram","Rajshahi"],a:0,e:"The National Martyrs' Memorial is located in Savar, near Dhaka."},
+{q:"When is World Environment Day observed?",o:["5 June","22 April","16 September","1 May"],a:0,e:"World Environment Day is observed every year on 5 June."},
+{q:"What is the currency of Bangladesh?",o:["Rupee","Taka","Dinar","Riyal"],a:1,e:"The official currency of Bangladesh is the taka."}
+],
+science:[
+{q:"Which gas do plants absorb during photosynthesis?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Plants absorb carbon dioxide and release oxygen during photosynthesis."},
+{q:"Which organ pumps blood through the human body?",o:["Lungs","Liver","Heart","Kidneys"],a:2,e:"The heart circulates blood by rhythmic contractions."},
+{q:"What is the chemical formula of water?",o:["CO2","O2","H2O","NaCl"],a:2,e:"A water molecule contains two hydrogen atoms and one oxygen atom."},
+{q:"In which medium does light travel fastest?",o:["Air","Water","Glass","Vacuum"],a:3,e:"Light travels fastest in a vacuum."},
+{q:"Which of these is a good source of vitamin C?",o:["Lemon","Rice","Fish","Egg"],a:0,e:"Citrus fruits such as lemons are good sources of vitamin C."},
+{q:"What is Earth's natural satellite?",o:["Mars","The Moon","The Sun","Venus"],a:1,e:"The Moon is Earth's natural satellite."}
+],
+math:[
+{q:"What is 12 × 8?",o:["84","96","108","112"],a:1,e:"12 × 8 = 96."},
+{q:"What is the sum of the interior angles of a triangle?",o:["90°","180°","270°","360°"],a:1,e:"The interior angles of every triangle add up to 180°."},
+{q:"What is 25% of 200?",o:["25","40","50","75"],a:2,e:"200 × 25/100 = 50."},
+{q:"What is the square root of 144?",o:["10","11","12","14"],a:2,e:"12 × 12 = 144, so the square root is 12."},
+{q:"How many items are in one dozen?",o:["10","12","15","20"],a:1,e:"One dozen equals 12 items."},
+{q:"What is the decimal form of 3/4?",o:["0.25","0.5","0.75","1.25"],a:2,e:"3 divided by 4 equals 0.75."}
+],
+ict:[
+{q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],a:0,e:"CPU stands for Central Processing Unit."},
+{q:"Which of these is an input device?",o:["Monitor","Printer","Keyboard","Speaker"],a:2,e:"A keyboard is used to enter information into a computer."},
+{q:"Which markup language is primarily used to structure web pages?",o:["HTML","HTTP","FTP","SQL"],a:0,e:"HTML defines the structure of web pages."},
+{q:"How many bits are in one byte?",o:["4","8","16","32"],a:1,e:"One byte contains 8 bits."},
+{q:"Which is a good characteristic of a secure password?",o:["Your name","Your birth date","A short, common word","A long, unique passphrase"],a:3,e:"Use a long, unique passphrase and avoid reusing passwords across websites."},
+{q:"What does a URL usually identify?",o:["A web address","Computer memory","A printer type","A file size"],a:0,e:"A URL is the address of an online resource."}
+]};
+const labels={general:"General Knowledge",science:"Science",math:"Mathematics",ict:"Information & Communication Technology"},$=id=>document.getElementById(id);
 async function loadPublishedBank(){
  try{
   const snap=await getDocs(query(collection(db,"learningQuestions"),where("published","==",true)));
-  snap.forEach(s=>{const d=s.data();if(!bank[d.subject]||!Array.isArray(d.options)||d.options.length!==4)return;bank[d.subject].push({q:d.question,o:d.options,a:Number(d.correctIndex),e:d.explanation||"সঠিক উত্তরটি ভালোভাবে মনে রাখুন।"})});
+  snap.forEach(s=>{const d=s.data();if(!bank[d.subject]||!Array.isArray(d.options)||d.options.length!==4)return;bank[d.subject].push({q:d.question,o:d.options,a:Number(d.correctIndex),e:d.explanation||"Review the correct answer and keep practising."})});
  }catch(e){console.warn("QCO Learning Zone question bank unavailable; using built-in practice set.",e)}
 }
 let subject="general",round=[],index=0,score=0,answered=false;
@@ -15,5 +47,5 @@ function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=M
 function startRound(){round=shuffle(bank[subject]).slice(0,5);index=0;score=0;answered=false;$("roundSummary").hidden=true;$("nextQuestion").disabled=true;$("nextQuestion").textContent="Next question →";render()}
 function render(){const q=round[index];$("subjectLabel").textContent=labels[subject];$("questionCount").textContent="QUESTION "+(index+1)+" / "+round.length;$("progressBar").style.width=(index/round.length*100)+"%";const root=$("questionRoot");root.replaceChildren();const card=document.createElement("article");card.className="learning-question";const title=document.createElement("h3");title.textContent=(index+1)+". "+q.q;const opts=document.createElement("div");opts.className="learning-options";const explanation=document.createElement("p");explanation.className="learning-explanation";explanation.textContent=q.e;q.o.forEach((option,i)=>{const b=document.createElement("button");b.type="button";b.className="learning-option";b.textContent=String.fromCharCode(65+i)+". "+option;b.onclick=()=>choose(i,q,opts,explanation);opts.append(b)});card.append(title,opts,explanation);root.append(card);$("nextQuestion").disabled=true}
 function choose(choice,q,opts,explanation){if(answered)return;answered=true;const buttons=[...opts.children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("incorrect")});if(choice===q.a)score++;explanation.classList.add("show");$("nextQuestion").disabled=false;$("nextQuestion").textContent=index===round.length-1?"See result":"Next question →"}
-$("nextQuestion").onclick=()=>{if(!answered)return;if(index<round.length-1){index++;answered=false;render()}else{$("progressBar").style.width="100%";$("questionRoot").replaceChildren();$("roundSummary").hidden=false;$("roundSummary").textContent="আপনার স্কোর: "+score+" / "+round.length+"। আবার অনুশীলন করুন, ভুল উত্তরগুলোর ব্যাখ্যা দেখে নিন।";$("nextQuestion").disabled=true;$("nextQuestion").textContent="Round completed"}};
+$("nextQuestion").onclick=()=>{if(!answered)return;if(index<round.length-1){index++;answered=false;render()}else{$("progressBar").style.width="100%";$("questionRoot").replaceChildren();$("roundSummary").hidden=false;$("roundSummary").textContent="Your score: "+score+" / "+round.length+". Practise again and review the explanations for incorrect answers.";$("nextQuestion").disabled=true;$("nextQuestion").textContent="Round completed"}};
 $("restartRound").onclick=startRound;$("subjectList").addEventListener("click",e=>{const b=e.target.closest("[data-subject]");if(!b)return;subject=b.dataset.subject;document.querySelectorAll(".subject-btn").forEach(x=>x.classList.toggle("active",x===b));startRound()});loadPublishedBank().finally(startRound);
