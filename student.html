@@ -34,7 +34,7 @@
 const olympiad = new URLSearchParams(location.search).get("olympiadAuth") === "2027";
 if (olympiad) {
   document.body.classList.add("olympiad-mode");
-  import("./olympiad-dashboard.js?v=1");
+  import("./olympiad-dashboard.js?v=2");
 } else {
   import("./dashboard.js?v=so27-portal3");
 }
