@@ -40,7 +40,7 @@ import{firebaseConfig}from"./firebase-config.js";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),postId=params.get("id"),olympiad=params.get("olympiadAuth")==="2027",app=initializeApp(firebaseConfig),auth=getAuth(olympiad?initializeApp(firebaseConfig,"QCOScienceOlympiad2027"):app),db=getFirestore(app),root=$("sharedPost"),status=$("sharedStatus");
 $("backToFeed").href=olympiad?"connect.html?olympiadAuth=2027":"connect.html";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
-const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();\nasync function refreshSharedNames(root){for(const el of root.querySelectorAll("[data-user-uid]")){const uid=el.dataset.userUid;if(!uid)continue;if(uid===user?.uid){el.textContent=connectDisplayName();continue}try{const s=await getDoc(doc(db,"users",uid));if(s.exists())el.textContent=s.data().name||s.data().displayName||"QCO সদস্য"}catch(e){console.warn("Could not refresh member name",e)}}}
 let user,profile,post;const connectDisplayName=()=>profile?.name||user?.displayName||"QCO সদস্য";
 function showError(t){status.textContent=t;status.hidden=false;root.hidden=true}
 onAuthStateChanged(auth,async u=>{
@@ -59,8 +59,8 @@ onAuthStateChanged(auth,async u=>{
 function renderPost(){
  status.hidden=true;root.hidden=false;root.replaceChildren();
  const head=el("div","post-head"),avatar=el("div","avatar",initials(post.authorName)),author=el("div","post-author");
- author.append(el("b","",post.authorUid===user.uid?connectDisplayName():(post.authorName||"QCO Student")),el("small","",post.createdAt?.toDate?.().toLocaleString()||"Recently posted"));
- head.append(avatar,author);root.append(head);
+ const authorName=el("b","",post.authorUid===user.uid?connectDisplayName():(post.authorName||"QCO Student"));authorName.dataset.userUid=post.authorUid||"";author.append(authorName,el("small","",post.createdAt?.toDate?.().toLocaleString()||"Recently posted"));
+ head.append(avatar,author);root.append(head);refreshSharedNames(root);
  if(post.content)root.append(el("p","post-content",post.content));
  if(post.imageUrl){const img=el("img","post-image");img.src=post.imageUrl;img.alt="Post photo";root.append(img)}
  if(post.pollQuestion&&Array.isArray(post.pollOptions)&&post.pollOptions.length>=2)renderPoll();
@@ -78,7 +78,7 @@ async function loadComments(area,count){
  try{
   const snap=await getDocs(query(collection(db,"connectPosts",post.id,"comments"),orderBy("createdAt","asc"),limit(50)));area.replaceChildren();
   if(snap.empty)area.append(el("p","shared-status","No comments yet."));
-  snap.forEach(d=>{const v=d.data(),item=el("div","shared-comment");item.append(el("b","",v.authorName||"QCO member"),el("p","",v.text||""));area.append(item)});
+  snap.forEach(d=>{const v=d.data(),item=el("div","shared-comment"),name=el("b","",v.authorName||"QCO member");name.dataset.userUid=v.uid||"";item.append(name,el("p","",v.text||""));area.append(item)});refreshSharedNames(area);
   const form=el("form","shared-comment-form"),input=el("input"),send=el("button","","Send");input.placeholder="Write a comment…";input.maxLength=500;input.required=true;send.type="submit";form.append(input,send);
   form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;send.disabled=true;try{await addDoc(collection(db,"connectPosts",post.id,"comments"),{uid:user.uid,authorName:connectDisplayName(),text,createdAt:serverTimestamp()});await loadComments(area,count)}catch(err){alert("Comment failed: "+(err.code||err.message))}finally{send.disabled=false}};
   area.append(form);count.textContent=snap.size+" comments";
