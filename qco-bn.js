@@ -340,6 +340,28 @@ const dict={
 "Reported posts":"রিপোর্ট করা পোস্ট",
 "Refresh reports":"রিপোর্ট হালনাগাদ করুন",
 "Load more posts":"আরও পোস্ট দেখুন"
+,
+"Quiz Competition Organization (QCO) is an independent, student-led knowledge community established in 2025. We create opportunities for learners to explore ideas, test their knowledge and build confidence through fair and friendly competitions.":"কুইজ কম্পিটিশন অর্গানাইজেশন (QCO) ২০২৫ সালে প্রতিষ্ঠিত শিক্ষার্থীদের উদ্যোগে পরিচালিত একটি স্বাধীন জ্ঞানভিত্তিক কমিউনিটি। ন্যায্য ও বন্ধুত্বপূর্ণ প্রতিযোগিতার মাধ্যমে শিক্ষার্থীদের জ্ঞান অন্বেষণ, যাচাই ও আত্মবিশ্বাস গড়ে তোলার সুযোগ তৈরি করি।",
+"A complete learning and competition experience for curious students.":"কৌতূহলী শিক্ষার্থীদের জন্য শেখা ও প্রতিযোগিতার পূর্ণাঙ্গ অভিজ্ঞতা।",
+"Take timed quizzes and challenge your knowledge.":"নির্ধারিত সময়ে কুইজ দিয়ে নিজের জ্ঞান যাচাই করুন।",
+"Examinations prepared and published by QCO administrators.":"QCO প্রশাসকদের তৈরি ও প্রকাশিত পরীক্ষা।",
+"Follow published scores and verify achievements.":"প্রকাশিত ফলাফল দেখুন এবং অর্জনের সত্যতা যাচাই করুন।",
+"Try this sample question. Join the Student Portal for full quizzes and competitions.":"নমুনা প্রশ্নের উত্তর দিন। পূর্ণাঙ্গ কুইজ ও প্রতিযোগিতায় অংশ নিতে শিক্ষার্থী পোর্টালে প্রবেশ করুন।",
+"✦ 1 question":"✦ ১টি প্রশ্ন",
+"✦ Instant feedback":"✦ তাৎক্ষণিক ফলাফল",
+"Every effort":"প্রতিটি প্রচেষ্টা",
+"counts.":"গুরুত্বপূর্ণ।",
+"Your":"আপনার",
+"progress.":"অগ্রগতি।",
+"Log in to participate in published quizzes, track your scores and follow your progress.":"প্রকাশিত কুইজে অংশ নিতে, নম্বর দেখতে এবং নিজের অগ্রগতি অনুসরণ করতে লগইন করুন।",
+"Your next challenge":"আপনার পরবর্তী চ্যালেঞ্জ",
+"starts":"শুরু হোক",
+"here.":"এখান থেকেই।",
+"Ready to learn, compete and grow with QCO? Create your free student account.":"QCO-এর সঙ্গে শিখতে, প্রতিযোগিতা করতে ও এগিয়ে যেতে প্রস্তুত? বিনামূল্যে শিক্ষার্থী অ্যাকাউন্ট তৈরি করুন।",
+"Explore subject-wise practice questions, check explanations and build confidence at your own pace.":"বিষয়ভিত্তিক অনুশীলনের প্রশ্নের উত্তর দিন, ব্যাখ্যা দেখুন এবং নিজের গতিতে আত্মবিশ্বাস গড়ে তুলুন।",
+"2 January 2027":"২ জানুয়ারি ২০২৭",
+"Learn with curiosity. Compete with integrity. Grow together.":"কৌতূহল নিয়ে শিখুন। সততার সঙ্গে প্রতিযোগিতা করুন। একসঙ্গে এগিয়ে যান।",
+"© ":"© "
 };
 const regex=[[/^Question (\d+)$/,"প্রশ্ন $1"],[/^Option ([A-D1-6])$/,"বিকল্প $1"],[/^QUESTION (\d+) \/ (\d+)$/,"প্রশ্ন $1 / $2"],[/^(\d+) posts loaded\.$/,"$1টি পোস্ট লোড হয়েছে।"],[/^(\d+) likes$/,"$1টি লাইক"],[/^(\d+) comments$/,"$1টি মন্তব্য"],[/^(\d+) votes$/,"$1টি ভোট"],[/^(\d+) total votes$/,"মোট ভোট: $1"],[/^Class (.+)$/,"শ্রেণি $1"],[/^Status: (.+)$/,"অবস্থা: $1"]];
 function translateText(s){const t=s.trim();if(dict[t])return s.replace(t,dict[t]);for(const [re,to] of regex)if(re.test(t))return s.replace(t,t.replace(re,to));return s}
