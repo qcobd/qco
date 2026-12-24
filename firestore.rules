@@ -68,6 +68,7 @@ service cloud.firestore {
    allow get, list: if isAdmin() || (isAnonymous() && resource.data.uid == request.auth.uid);
    allow update, delete: if isAdmin();
   }
+  match /learningQuestions/{questionId}{allow read: if isAdmin() || resource.data.published == true;allow create, update, delete: if isAdmin();}
   match /notices/{noticeId}{
    allow read: if signedIn();
    allow create, update, delete: if isAdmin();
