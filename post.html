@@ -41,7 +41,7 @@ const $=id=>document.getElementById(id),params=new URLSearchParams(location.sear
 $("backToFeed").href=olympiad?"connect.html?olympiadAuth=2027":"connect.html";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const initials=n=>(n||"Q").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
-let user,profile,post;const connectDisplayName()=()=>profile?.name||user?.displayName||"QCO সদস্য";
+let user,profile,post;const connectDisplayName=()=>profile?.name||user?.displayName||"QCO সদস্য";
 function showError(t){status.textContent=t;status.hidden=false;root.hidden=true}
 onAuthStateChanged(auth,async u=>{
  if(!u){location.replace("login.html");return}
