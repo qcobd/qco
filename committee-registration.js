@@ -13,7 +13,7 @@ function show(message,type="error"){
 }
 
 if(!firebaseConfigured){
-  show("QCO Firebase configuration পাওয়া যায়নি।");
+  show("QCO Firebase configuration was not found.");
   button.disabled=true;
 }else{
   const app=initializeApp(firebaseConfig);
@@ -35,16 +35,16 @@ if(!firebaseConfigured){
     };
 
     if(data.fullName.length<2||!data.email||!data.mobile||data.school.length<2||!data.studentClass||!data.preferredDepartment||data.motivation.length<10){
-      show("সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন। আগ্রহ/কারণের বিবরণ কমপক্ষে ১০ অক্ষরের হতে হবে।");
+      show("Please complete all required fields. Your interest and motivation details must contain at least 10 characters.");
       return;
     }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
-      show("সঠিক ইমেইল ঠিকানা লিখুন।");
+      show("Please enter a valid email address.");
       return;
     }
 
     button.disabled=true;
-    show("আপনার আবেদন জমা হচ্ছে…","success");
+    show("Submitting your application…","success");
 
     try{
       const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(data.email));
@@ -58,11 +58,11 @@ if(!firebaseConfigured){
     }catch(error){
       console.error("QCO committee registration error:",error);
       if(error.code==="permission-denied"){
-        show("আবেদন জমা হয়নি। Firebase Firestore Rules আপডেট ও Publish হয়েছে কি না দেখুন। একই ইমেইল দিয়ে আগে আবেদন করা থাকলেও এই সমস্যা হতে পারে।");
+        show("Your application could not be submitted. Check whether the Firebase Firestore Rules have been updated and published. This may also happen if an application already exists with the same email address.");
       }else if(error.code==="unavailable"){
-        show("সার্ভারে সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।");
+        show("Could not connect to the server. Check your internet connection and try again.");
       }else{
-        show("আবেদন জমা হয়নি: "+(error.message||"অনুগ্রহ করে আবার চেষ্টা করুন।"));
+        show("Application not submitted: "+(error.message||"Please try again."));
       }
       button.disabled=false;
     }
