@@ -28,8 +28,9 @@ function renderShell(profile, user, examDate){
  const category=profile.category || "Science Olympiad Participant";
  const examMs=examDate instanceof Date ? examDate.getTime() : EXAM_FALLBACK.getTime();
  root.innerHTML = `
+ <section class="participant-identity"><div><small>PARTICIPANT NAME</small><strong>${escapeHtml(name)}</strong></div><div><small>REGISTRATION ID</small><strong>${escapeHtml(reg)}</strong></div></section>
  <section class="olympiad-hero">
-  <div class="hero-top"><div><div class="hero-kicker">QUIZ COMPETITION ORGANIZATION PRESENTS</div><h1>QCO Science <em>Olympiad 2027</em></h1><div class="hero-sub">Your personal Olympiad dashboard. Keep your registration details updated, follow official notices and check your examination information here.</div></div><div class="reg-pill">✦ Registered Participant</div></div>
+  <div class="hero-top"><div><div class="hero-kicker">STUDENT OF SCIENCE OLYMPIAD · QUIZ COMPETITION ORGANIZATION</div><h1>QCO Science <em>Olympiad 2027</em></h1><div class="hero-sub">Your personal Olympiad dashboard. Keep your registration details updated, follow official notices and check your examination information here.</div></div><div class="reg-pill">✦ Registered Participant</div></div>
   <div class="hero-meta"><span>Registration ID: <b>${escapeHtml(reg)}</b></span><span>Exam date: <b>02 January 2027</b></span><span>Mode: <b>Online</b></span></div>
  </section>
  <div class="olympiad-grid">
