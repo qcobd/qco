@@ -12,6 +12,9 @@ const olympiadAuth=getAuth(olympiadApp),olympiadDb=getFirestore(olympiadApp,"(de
 let activeDb=db;
 const $=id=>document.getElementById(id),statusBox=$("registrationStatus"),form=$("registrationForm"),message=$("formMessage"),submit=$("submitButton");
 let isOpen=false,activeAuth=null;
+// Registration closes at the start of 1 January 2027, Bangladesh time (UTC+6).
+const REGISTRATION_DEADLINE = new Date("2027-01-01T00:00:00+06:00");
+const EXAM_TEXT = "পরীক্ষা আগামী ২ জানুয়ারি ২০২৭, রাত ৮ ঘটিকায় (বাংলাদেশ সময়)।";
 
 function showMessage(text,error=false){message.className="so-message "+(error?"so-error":"so-success");message.textContent=text;}
 
@@ -31,7 +34,8 @@ function dashboardUrl(){
 
 try{
  const ref=doc(db,"olympiadSettings","public"),snap=await getDocFromServer(ref),data=snap.exists()?snap.data():null;
- isOpen=!!data&&data.registrationOpen===true;
+ const beforeDeadline = Date.now() < REGISTRATION_DEADLINE.getTime();
+ isOpen=!!data&&data.registrationOpen===true&&beforeDeadline;
  console.info("[QCO Science Olympiad]",{projectId:firebaseConfig.projectId,databaseId:"(default)",path:ref.path,exists:snap.exists(),registrationOpen:data?.registrationOpen});
  if(isOpen){
   statusBox.textContent="Registration is open. Complete the form below.";
@@ -41,6 +45,9 @@ try{
    statusBox.textContent="You are already registered. Opening your dashboard…";
    location.replace(dashboardUrl());
   }
+ }else if(!beforeDeadline){
+  statusBox.textContent="Science Olympiad 2027-এর নিবন্ধন কার্যক্রম বন্ধ হয়েছে। "+EXAM_TEXT;
+  statusBox.style.background="#fff1f0";statusBox.style.color="#a12622";
  }else statusBox.textContent=snap.exists()?"Registration is currently closed. QCO will publish an announcement when registration begins.":"Registration setup is incomplete. Please contact QCO.";
 }catch(e){console.error(e);statusBox.textContent="Registration status could not be read ("+(e.code||"unknown error")+"). Please contact QCO.";}
 
