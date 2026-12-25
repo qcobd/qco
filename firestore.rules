@@ -7,9 +7,9 @@ service cloud.firestore {
   match /counters/{counterId}{
    allow read: if (signedIn() && (counterId == 'studentCounter' || counterId == 'scienceOlympiad2027'));
    allow create: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 304)
-    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 1);
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.time < timestamp.date(2027, 1, 1) && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == 1);
    allow update: if (signedIn() && counterId == 'studentCounter' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1)
-    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1);
+    || (isAnonymous() && counterId == 'scienceOlympiad2027' && request.time < timestamp.date(2027, 1, 1) && request.resource.data.keys().hasOnly(['count','updatedAt']) && request.resource.data.count == resource.data.count + 1);
    allow delete: if false;
   }
   match /users/{userId}{
@@ -52,6 +52,7 @@ service cloud.firestore {
   }
   match /scienceOlympiad2027Registrations/{registrationId}{
    allow create: if isAnonymous()
+    && request.time < timestamp.date(2027, 1, 1)
     && get(/databases/$(database)/documents/olympiadSettings/public).data.registrationOpen == true
     && registrationId.matches('QCO-SO27-[0-9]{3,}')
     && request.resource.data.registrationNumber == registrationId
