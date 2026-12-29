@@ -9,10 +9,14 @@ function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChan
 function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function installExamGuards(){
- const stop=e=>e.preventDefault();
- ["copy","cut","contextmenu","dragstart"].forEach(type=>document.addEventListener(type,stop));
- document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&["a","c","x","u","s","p"].includes(k))e.preventDefault();});
- document.addEventListener("selectstart",stop);
+ const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return false;};
+ const events=["copy","cut","contextmenu","dragstart","selectstart","select","beforecopy","beforecut"];
+ events.forEach(type=>{window.addEventListener(type,stop,true);document.addEventListener(type,stop,true);document.body.addEventListener(type,stop,true);});
+ window.addEventListener("keydown",e=>{const k=String(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["a","c","x","u","s","p"].includes(k))stop(e);if(e.shiftKey&&e.ctrlKey&&["i","j"].includes(k))stop(e);},true);
+ window.addEventListener("contextmenu",stop,true);
+ const style=document.createElement("style");
+ style.textContent="html,body,#exam,#exam *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}#exam input,#exam button{user-select:none!important;-webkit-user-select:none!important}";
+ document.head.append(style);
  document.addEventListener("visibilitychange",()=>{if(document.hidden){window.__qcoTabAway=(window.__qcoTabAway||0)+1;msg("সতর্কতা: পরীক্ষার ট্যাব ছেড়ে গেলে তা নথিভুক্ত হতে পারে। আবার পরীক্ষায় ফিরে আসুন।",true);}});
 }
 (async()=>{
