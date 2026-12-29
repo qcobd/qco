@@ -135,7 +135,7 @@ async function loadNotices(){
 async function loadResults(uid){
  const box=$("resultList");
  try{
-  const snap=await getDocs(query(collection(db,"results"),where("uid","==",uid),limit(30)));
+  const snap=await getDocs(query(collection(db,"results"),where("uid","==",uid),where("publicationStatus","==","published"),limit(30)));
   if(snap.empty){box.innerHTML='<div class="o-empty">Your result has not been published yet. Once QCO releases it, the result will appear here.</div>';return;}
   box.replaceChildren();
   snap.forEach(item=>{const d=item.data(),row=document.createElement("article");row.className="o-row";const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),date=document.createElement("small");title.textContent=d.quizTitle||d.eventName||"Science Olympiad Result";meta.textContent="Score: "+safe(d.score,"Pending")+(d.rank?" · Rank: "+d.rank:"");date.textContent=dateText(d.publishedAt||d.createdAt);left.append(title,meta,date);row.append(left);if(d.certificateUrl){const a=document.createElement("a");a.className="o-badge";a.href=d.certificateUrl;a.target="_blank";a.rel="noopener";a.textContent="Certificate";row.append(a)}box.append(row)});
