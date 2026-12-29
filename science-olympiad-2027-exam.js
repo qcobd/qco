@@ -7,6 +7,14 @@ const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig
 const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:00:00+06:00");
 function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
 function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function installExamGuards(){
+ const stop=e=>e.preventDefault();
+ ["copy","cut","contextmenu","dragstart"].forEach(type=>document.addEventListener(type,stop));
+ document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&["a","c","x","u","s","p"].includes(k))e.preventDefault();});
+ document.addEventListener("selectstart",stop);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){window.__qcoTabAway=(window.__qcoTabAway||0)+1;msg("সতর্কতা: পরীক্ষার ট্যাব ছেড়ে গেলে তা নথিভুক্ত হতে পারে। আবার পরীক্ষায় ফিরে আসুন।",true);}});
+}
 (async()=>{
  try{
   const [u1,u2]=await Promise.all([wait(a1),wait(a2)]),auth=u2?.isAnonymous?a2:(u1?.isAnonymous?a1:a2),user=auth.currentUser||(await signInAnonymously(auth)).user,db=getFirestore(auth.app,"(default)");
@@ -17,17 +25,35 @@ function msg(s,error=false){$("status").textContent=s;$("status").className=erro
   $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৬০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   if(Date.now()<START){msg("পরীক্ষা ২ জানুয়ারি ২০২৭ রাত ৮:০০টায় শুরু হবে।",true);return;}
   if(Date.now()>=END){msg("পরীক্ষার সময় শেষ হয়েছে। নতুন করে পরীক্ষা শুরু করা যাবে না।",true);return;}
+  const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
   if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
-  const questions=quiz.questions||[],duration=60,started=old.exists()?old.data().startedAt:Date.now();
-  if(!old.exists())await setDoc(ref,{uid:user.uid,quizId,quizTitle:quiz.title,status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
+  const duration=Number(quiz.durationMinutes)||60,order=shuffle(questions.map((_,i)=>i));
+  const savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
+  let started=old.exists()?Number(old.data().startedAt):0;
+  if(!old.exists()){started=Date.now();await setDoc(ref,{uid:user.uid,quizId,quizTitle:quiz.title,status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});}
   const root=$("exam"),timer=document.createElement("div");timer.className="so-exam-timer";root.append(timer);
-  const form=document.createElement("form"),savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
-  questions.forEach((q,i)=>{const field=document.createElement("fieldset");field.className="so-q";const legend=document.createElement("legend");legend.textContent=(i+1)+". "+q.text;field.append(legend);q.options.forEach((option,j)=>{const label=document.createElement("label");label.className="so-opt";const radio=document.createElement("input");radio.type="radio";radio.name="q"+i;radio.value=String(j);radio.checked=saved[i]===j;radio.addEventListener("change",()=>{saved[i]=j;localStorage.setItem(savedKey,JSON.stringify(saved))});label.append(radio,document.createTextNode(String.fromCharCode(65+j)+". "+option));field.append(label)});form.append(field)});
-  const submit=document.createElement("button");submit.type="submit";submit.className="so-submit";submit.textContent="পরীক্ষা জমা দিন";form.append(submit);root.append(form);
-  let finished=false,saving=false;const deadline=Math.min(END,Number(started)+duration*60000);
-  async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now()});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;msg("জমা দেওয়া যায়নি: "+e.message,true);}}
+  const form=document.createElement("form"),panel=document.createElement("section");panel.className="so-q so-one-question";
+  const progress=document.createElement("div");progress.className="so-progress";const bar=document.createElement("span");progress.append(bar);
+  const count=document.createElement("p");count.className="so-muted";const legend=document.createElement("h2");legend.className="so-question-text";
+  const options=document.createElement("div"),controls=document.createElement("div");controls.className="so-controls";
+  const back=document.createElement("button");back.type="button";back.className="so-secondary";back.textContent="পেছনে";
+  const next=document.createElement("button");next.type="button";next.className="so-submit";next.textContent="পরের প্রশ্ন";
+  const submit=document.createElement("button");submit.type="submit";submit.className="so-submit";submit.textContent="পরীক্ষা জমা দিন";
+  controls.append(back,next,submit);panel.append(progress,count,legend,options,controls);form.append(panel);root.append(form);
+  let current=0,finished=false,saving=false;
+  function render(){
+   const originalIndex=order[current],q=questions[originalIndex];count.textContent="প্রশ্ন "+(current+1)+" / "+questions.length;bar.style.width=((current+1)/questions.length*100)+"%";legend.textContent=q.text;options.replaceChildren();
+   const optionOrder=shuffle(q.options.map((_,i)=>i));
+   optionOrder.forEach((optionIndex,displayIndex)=>{const label=document.createElement("label");label.className="so-opt";const radio=document.createElement("input");radio.type="radio";radio.name="current";radio.value=String(optionIndex);radio.checked=saved[originalIndex]===optionIndex;radio.addEventListener("change",()=>{saved[originalIndex]=optionIndex;localStorage.setItem(savedKey,JSON.stringify(saved))});label.append(radio,document.createTextNode(String.fromCharCode(65+displayIndex)+". "+q.options[optionIndex]));options.append(label);});
+   back.disabled=current===0;next.hidden=current===questions.length-1;submit.hidden=current!==questions.length-1;
+  }
+  back.addEventListener("click",()=>{if(current>0){current--;render();}});
+  next.addEventListener("click",()=>{if(current<questions.length-1){current++;render();}});
+  render();installExamGuards();
+  const deadline=started+duration*60000;
+  async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now(),tabAwayCount:window.__qcoTabAway||0});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;msg("জমা দেওয়া যায়নি: "+e.message,true);}}
   const tick=setInterval(()=>{const left=Math.max(0,deadline-Date.now());timer.textContent="সময় বাকি: "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)send(true)},1000);
-  form.addEventListener("submit",e=>{e.preventDefault();send(false)}); 
+  form.addEventListener("submit",e=>{e.preventDefault();send(false);});
  }catch(e){console.error(e);msg(e.message||"পরীক্ষা লোড করা যায়নি।",true);}
 })();
