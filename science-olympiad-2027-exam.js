@@ -1,0 +1,33 @@
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),quizId=params.get("id");
+const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig),named=getApps().find(a=>a.name==="QCOScienceOlympiad2027")||initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
+const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:00:00+06:00");
+function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
+function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
+(async()=>{
+ try{
+  const [u1,u2]=await Promise.all([wait(a1),wait(a2)]),auth=u2?.isAnonymous?a2:(u1?.isAnonymous?a1:a2),user=auth.currentUser||(await signInAnonymously(auth)).user,db=getFirestore(auth.app,"(default)");
+  const profile=await getDoc(doc(db,"users",user.uid));if(!profile.exists()||profile.data().accountType!=="science-olympiad-2027")throw new Error("Science Olympiad registration not found in this browser session. Open your Student Dashboard first.");
+  if(!quizId)throw new Error("Invalid examination link.");
+  const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
+  const quiz=snap.data();if(quiz.category!==profile.data().category)throw new Error("This question paper does not match your registered category.");
+  $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৬০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
+  if(Date.now()<START){msg("পরীক্ষা ২ জানুয়ারি ২০২৭ রাত ৮:০০টায় শুরু হবে।",true);return;}
+  if(Date.now()>=END){msg("পরীক্ষার সময় শেষ হয়েছে। নতুন করে পরীক্ষা শুরু করা যাবে না।",true);return;}
+  const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
+  if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
+  const questions=quiz.questions||[],duration=60,started=old.exists()?old.data().startedAt:Date.now();
+  if(!old.exists())await setDoc(ref,{uid:user.uid,quizId,quizTitle:quiz.title,status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});
+  const root=$("exam"),timer=document.createElement("div");timer.className="so-exam-timer";root.append(timer);
+  const form=document.createElement("form"),savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
+  questions.forEach((q,i)=>{const field=document.createElement("fieldset");field.className="so-q";const legend=document.createElement("legend");legend.textContent=(i+1)+". "+q.text;field.append(legend);q.options.forEach((option,j)=>{const label=document.createElement("label");label.className="so-opt";const radio=document.createElement("input");radio.type="radio";radio.name="q"+i;radio.value=String(j);radio.checked=saved[i]===j;radio.addEventListener("change",()=>{saved[i]=j;localStorage.setItem(savedKey,JSON.stringify(saved))});label.append(radio,document.createTextNode(String.fromCharCode(65+j)+". "+option));field.append(label)});form.append(field)});
+  const submit=document.createElement("button");submit.type="submit";submit.className="so-submit";submit.textContent="পরীক্ষা জমা দিন";form.append(submit);root.append(form);
+  let finished=false,saving=false;const deadline=Math.min(END,Number(started)+duration*60000);
+  async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now()});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;msg("জমা দেওয়া যায়নি: "+e.message,true);}}
+  const tick=setInterval(()=>{const left=Math.max(0,deadline-Date.now());timer.textContent="সময় বাকি: "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)send(true)},1000);
+  form.addEventListener("submit",e=>{e.preventDefault();send(false)}); 
+ }catch(e){console.error(e);msg(e.message||"পরীক্ষা লোড করা যায়নি।",true);}
+})();
