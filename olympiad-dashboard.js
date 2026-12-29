@@ -33,6 +33,13 @@ function renderShell(profile, user, examDate){
   <div class="hero-top"><div><div class="hero-kicker">STUDENT OF SCIENCE OLYMPIAD · QUIZ COMPETITION ORGANIZATION</div><h1>QCO Science <em>Olympiad 2027</em></h1><div class="hero-sub">Your personal Olympiad dashboard. No separate login is required on the browser used for registration. Keep your details updated and follow official notices here.</div></div><div class="reg-pill">✦ Registered Participant</div></div>
   <div class="hero-meta"><span>Registration ID: <b>${escapeHtml(reg)}</b></span><span>Exam date: <b>02 January 2027</b></span><span>Mode: <b>Online</b></span></div>
  </section>
+ <section class="o-card o-section" id="scienceOlympiadExamCard">
+  <div class="o-eyebrow">OFFICIAL EXAMINATION</div><h2>QCO Science Olympiad 2027</h2>
+  <p>২ জানুয়ারি ২০২৭ · রাত ৮:০০টা–৯:০০টা (বাংলাদেশ সময়) · ৬০ মিনিট</p>
+  <p><b>Your category:</b> ${escapeHtml(category)}</p>
+  <div class="o-actions"><button class="o-btn" id="joinOlympiadExam" type="button" disabled>পরীক্ষায় যোগ দিন</button></div>
+  <p class="o-message" id="olympiadExamStatus" role="status">পরীক্ষা ২ জানুয়ারি রাত ৮টায় স্বয়ংক্রিয়ভাবে চালু হবে।</p>
+ </section>
  <div class="olympiad-grid">
   <section class="o-card"><div class="o-eyebrow">EXAM COUNTDOWN</div><h2>Time until the Olympiad</h2><div id="examCountdown" class="countdown" aria-live="polite"></div><div class="o-stat-grid"><div class="o-stat"><span>Participant level</span><strong>${escapeHtml(category)}</strong></div><div class="o-stat"><span>Registration status</span><strong>Registered</strong></div><div class="o-stat"><span>Exam format</span><strong>Online</strong></div></div></section>
   <section class="o-card"><div class="o-eyebrow">IMPORTANT INFORMATION</div><h2>Before examination</h2><div class="o-note">The examination date is <b>Saturday, 2 January 2027</b>. The exact start time, duration, exam link and detailed instructions will be announced through the official Notice Board and email. Please check this dashboard regularly.</div><div class="o-actions"><button class="o-btn secondary" id="printProfileBtn" type="button">Print profile</button><button class="o-btn secondary" id="refreshBtn" type="button">Refresh dashboard</button></div></section>
