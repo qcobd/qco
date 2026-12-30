@@ -125,7 +125,7 @@ async function deleteOlympiadRegistration(id,d,button){
 async function viewOlympiadSubmission(attemptId,data,row){
  let panel=row.querySelector(".submission-details");
  if(panel){panel.hidden=!panel.hidden;return;}
- panel=document.createElement("div");panel.className="submission-details";panel.style.cssText="grid-column:1/-1;width:100%;padding:16px;margin-top:12px;border:1px solid #dce5f1;border-radius:12px;background:#f8faff";
+ panel=document.createElement("div");panel.className="submission-details";panel.style.cssText="grid-column:1/-1;width:100%;padding:16px;margin-top:12px;border:1px solid #dce5f1;border-radius:12px;background:#f8faff";row.style.flexWrap="wrap";
  panel.textContent="Loading participant information and answer sheet…";row.append(panel);
  const addLine=(label,value)=>{const p=document.createElement("p");p.style.cssText="margin:6px 0;line-height:1.5";const b=document.createElement("b");b.textContent=label+": ";p.append(b,document.createTextNode(value==null||value===""?"—":String(value)));panel.append(p)};
  try{
