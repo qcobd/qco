@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<div class="toolbar"><a href="student.html?olympiadAuth=2027">← Student Dashboard</a><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+<div class="toolbar"><a href="student.html?olympiadAuth=2027">← Student Dashboard</a><button type="button" id="savePng">Save Certificate Image</button></div>
 <div id="status" class="status">Loading certificate…</div>
 <main id="certificate" class="sheet hide"><section class="frame">
 <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
@@ -29,5 +29,24 @@
 <div class="meta"><div><span>REGISTRATION ID</span><b id="registration">—</b><span>CATEGORY</span><b id="category">—</b><span>ISSUE DATE</span><b id="date">—</b></div><div class="seal">QCO<br>OFFICIAL<br>RECORD</div><div class="sign">QCO Administration<br>Authorized Issuer</div></div>
 <div class="foot">CERTIFICATE ID: <span id="certId">—</span></div>
 </section></main>
-<script type="module" src="science-olympiad-certificate.js?v=portrait-no-qr-20261230"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+document.getElementById("savePng").addEventListener("click", async function(){
+  const button=this, sheet=document.getElementById("certificate");
+  if(sheet.classList.contains("hide")) return;
+  button.disabled=true; const old=button.textContent; button.textContent="Preparing image…";
+  try{
+    const canvas=await html2canvas(sheet,{scale:3,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:1200});
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob) throw new Error("Image could not be created.");
+    const url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download="QCO-Science-Olympiad-2027-Certificate.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+    button.textContent="Image downloaded";
+  }catch(error){alert("Could not save the certificate image. Please try again."); button.textContent=old;}
+  finally{button.disabled=false;}
+});
+</script>
+<script type="module" src="science-olympiad-certificate.js?v=portrait-png-20261230"></script>
 </body></html>
