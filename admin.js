@@ -21,7 +21,7 @@ else{
  msg.className="message error";await signOut(auth);return
 }loginCard.hidden=true;dashboard.hidden=false;const status=$("adminDashboardMessage");status.textContent="";try{await loadAdminData();await loadLearningQuestions()}catch(e){console.error("QCO admin data loading error:",e);status.textContent="Dashboard data could not load: "+(e.code||e.message||"Unknown error")+". Exam Code Studio is loaded separately.";status.className="message error"}try{const {initExamCodeStudio}=await import("./exam-code-studio.js?v=1");initExamCodeStudio(db,auth,loadAdminData)}catch(e){console.error("QCO Exam Code Studio failed:",e);const status=$("examCodeStatus");if(status){status.textContent="Exam Code Studio failed to load: "+(e.message||"Unknown error");status.className="message error"}}try{addQuestion()}catch(e){console.error("QCO question builder initialization error:",e)}}catch(e){console.error("QCO admin verification error:",e);msg.textContent="Could not verify administrator: "+(e.code||e.message||"Unknown error");}});
  $("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;msg.textContent="Verifying account…";try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value)}catch(err){console.error("QCO admin login error:",err);msg.textContent=err.code==="auth/invalid-credential"?"Invalid email or password.":(err.code||err.message||"Login failed. Please try again.");msg.className="message error"}finally{b.disabled=false}});
- $("adminLogout").addEventListener("click",()=>signOut(auth).then(()=>location.reload())); $("downloadOlympiadPdf").addEventListener("click",downloadAllOlympiadPDF);$("noticeForm").addEventListener("submit",saveNotice);$("cancelNoticeEdit").addEventListener("click",cancelNoticeEdit);$("certificateForm").addEventListener("submit",issueCertificate);
+ $("adminLogout").addEventListener("click",()=>signOut(auth).then(()=>location.reload())); $("downloadOlympiadPdf").addEventListener("click",downloadAllOlympiadPDF);$("issueAllOlympiadCertificates").addEventListener("click",issueAllOlympiadCertificates);$("noticeForm").addEventListener("submit",saveNotice);$("cancelNoticeEdit").addEventListener("click",cancelNoticeEdit);$("certificateForm").addEventListener("submit",issueCertificate);
  $("addQuestion").addEventListener("click",addQuestion);$("quizForm").addEventListener("submit",saveQuiz);$("learningQuestionForm").addEventListener("submit",saveLearningQuestion);$("downloadStudentsPdf").addEventListener("click",()=>window.print());
 }
 
@@ -190,4 +190,32 @@ async function editStudent(uid,data){
  try{await updateDoc(doc(db,"users",uid),{name:name.trim(),mobile:mobile.trim(),school:school.trim(),studentClass:studentClass.trim(),updatedAt:serverTimestamp()});await loadAdminData();alert("Student profile updated.")}catch(e){alert("Could not update student: "+e.message)}
 }
 
+async function issueAllOlympiadCertificates(){
+ const button=$("issueAllOlympiadCertificates"),note=$("bulkCertificateMessage");
+ if(!confirm("Issue a Certificate of Participation to every student who submitted a QCO Science Olympiad 2027 exam? Existing certificates will be kept unchanged."))return;
+ button.disabled=true;note.textContent="Checking submitted examinations…";note.className="message";
+ try{
+  const snap=await getDocs(query(collection(db,"submissions"),limit(1000)));
+  const attempts=snap.docs.filter(s=>String(s.data().quizId||"").startsWith("qco-so27-")&&["submitted","graded_pending_release","graded","published"].includes(s.data().status));
+  let issued=0,existing=0,skipped=0;
+  for(const attempt of attempts){
+   const data=attempt.data();
+   if(!data.uid){skipped++;continue;}
+   const studentSnap=await getDoc(doc(db,"users",data.uid));
+   if(!studentSnap.exists()){skipped++;continue;}
+   const student=studentSnap.data(),registrationNumber=student.registrationNumber||student.studentId||data.registrationNumber;
+   if(!registrationNumber){skipped++;continue;}
+   const suffix=String(registrationNumber).toUpperCase().replace(/[^A-Z0-9]/g,"");
+   const certificateId=("QCO-SO27-2027-"+suffix).slice(0,60);
+   const ref=doc(db,"certificates",certificateId),old=await getDoc(ref);
+   if(old.exists()){existing++;continue;}
+   const issueDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+   await setDoc(ref,{certificateId,recipientName:student.name||student.fullName||"Science Olympiad Participant",awardTitle:"Certificate of Participation",eventName:"QCO Science Olympiad 2027",issueDate,status:"active",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid,uid:data.uid,registrationNumber,category:student.category||""});
+   issued++;
+  }
+  note.textContent="Completed: "+issued+" new certificates issued; "+existing+" already existed; "+skipped+" records skipped. Students can view issued certificates in their Student Dashboard.";
+  note.className="message success";await loadAdminData();
+ }catch(e){console.error("Bulk Olympiad certificate issue failed:",e);note.textContent="Could not complete certificate issuing: "+(e.code||e.message||"Unknown error");note.className="message error";}
+ finally{button.disabled=false;}
+}
 async function issueCertificate(e){e.preventDefault();const button=$("saveCertificateBtn"),note=$("certificateMessage");const id=$("certificateIdInput").value.trim().toUpperCase().replace(/\s+/g,"-");const recipientName=$("certificateRecipient").value.trim(),awardTitle=$("certificateAward").value.trim(),eventName=$("certificateEvent").value.trim(),issueDate=$("certificateIssueDate").value;if(!/^[A-Z0-9-]{4,60}$/.test(id)){note.textContent="Use 4–60 characters: English letters, numbers or hyphens.";note.className="message error";return}button.disabled=true;note.textContent="Saving certificate…";note.className="message";try{const ref=doc(db,"certificates",id);const existing=await getDoc(ref);if(existing.exists())throw new Error("This Certificate ID already exists. Use a unique ID.");await setDoc(ref,{certificateId:id,recipientName,awardTitle,eventName,issueDate,status:"active",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("certificateForm").reset();note.textContent="Certificate issued successfully. Verification ID: "+id;note.className="message success";await loadAdminData()}catch(err){note.textContent="Could not issue certificate: "+(err.message||"Unknown error");note.className="message error"}finally{button.disabled=false}}
