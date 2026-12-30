@@ -137,11 +137,15 @@ async function loadNotices(){
 async function loadResults(uid){
  const box=$("resultList");
  try{
-  const snap=await getDocs(query(collection(db,"results"),where("uid","==",uid),limit(30)));
-  if(snap.empty){box.innerHTML='<div class="o-empty">Your result has not been published yet. Once QCO releases it, the result will appear here.</div>';return;}
+  const [results,certificates]=await Promise.all([
+   getDocs(query(collection(db,"results"),where("uid","==",uid),limit(30))),
+   getDocs(query(collection(db,"certificates"),where("uid","==",uid),limit(30)))
+  ]);
   box.replaceChildren();
-  snap.forEach(item=>{const d=item.data(),row=document.createElement("article");row.className="o-row";const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),date=document.createElement("small");title.textContent=d.quizTitle||d.eventName||"Science Olympiad Result";meta.textContent="Score: "+safe(d.score,"Pending")+(d.rank?" · Rank: "+d.rank:"");date.textContent=dateText(d.publishedAt||d.createdAt);left.append(title,meta,date);row.append(left);if(d.certificateUrl){const a=document.createElement("a");a.className="o-badge";a.href=d.certificateUrl;a.target="_blank";a.rel="noopener";a.textContent="Certificate";row.append(a)}box.append(row)});
- }catch(e){console.warn("Result load:",e);box.innerHTML='<div class="o-empty">Results could not be loaded right now.</div>';}
+  if(results.empty&&certificates.empty){box.innerHTML='<div class="o-empty">Your results and certificates will appear here after QCO publishes or issues them.</div>';return;}
+  results.forEach(item=>{const d=item.data(),row=document.createElement("article");row.className="o-row";const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),date=document.createElement("small");title.textContent=d.quizTitle||d.eventName||"Science Olympiad Result";meta.textContent="Score: "+safe(d.score,"Pending")+(d.rank?" · Rank: "+d.rank:"");date.textContent=dateText(d.publishedAt||d.createdAt);left.append(title,meta,date);row.append(left);box.append(row)});
+  certificates.forEach(item=>{const d=item.data(),row=document.createElement("article");row.className="o-row";const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p"),date=document.createElement("small");title.textContent=d.eventName||"QCO Science Olympiad 2027";meta.textContent=d.awardTitle||"Certificate of Participation";date.textContent="Certificate ID: "+(d.certificateId||item.id);left.append(title,meta,date);const link=document.createElement("a");link.className="o-badge";link.href="science-olympiad-certificate.html?id="+encodeURIComponent(item.id);link.textContent="View / Print Certificate";row.append(left,link);box.append(row)});
+ }catch(e){console.warn("Result and certificate load:",e);box.innerHTML='<div class="o-empty">Results or certificates could not be loaded right now.</div>';}
 }
 
 async function boot(user){
