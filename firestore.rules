@@ -41,8 +41,8 @@ service cloud.firestore {
   }
   match /certificates/{certificateId}{
    allow get: if isAdmin() || resource.data.status == 'active';
-   allow list: if isAdmin();
-   allow create: if isAdmin() && request.resource.data.keys().hasOnly(['certificateId','recipientName','awardTitle','eventName','issueDate','status','createdAt','createdBy']) && request.resource.data.status == 'active' && request.resource.data.certificateId == certificateId;
+   allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+   allow create: if isAdmin() && request.resource.data.keys().hasOnly(['certificateId','recipientName','awardTitle','eventName','issueDate','status','createdAt','createdBy','uid','registrationNumber','category']) && request.resource.data.status == 'active' && request.resource.data.certificateId == certificateId && request.resource.data.recipientName is string && request.resource.data.eventName is string && request.resource.data.awardTitle is string && request.resource.data.uid is string && request.resource.data.registrationNumber is string;
    allow update, delete: if isAdmin();
   }
   // QCO Science Olympiad 2027 public registration controls
