@@ -27,6 +27,8 @@ function renderShell(profile, user, examDate){
  const reg=profile.registrationNumber || profile.studentId || "Pending";
  const category=profile.category || "Science Olympiad Participant";
  const examMs=examDate instanceof Date ? examDate.getTime() : EXAM_FALLBACK.getTime();
+ const examIds={"School Level":"qco-so27-school","College Level":"qco-so27-college","University Level":"qco-so27-university"};
+ const examId=examIds[category] || "";
  root.innerHTML = `
  <section class="participant-identity"><div><small>REGISTRATION ID</small><strong>${escapeHtml(reg)}</strong></div><div><small>PARTICIPANT NAME</small><strong>${escapeHtml(name)}</strong></div></section>
  <section class="olympiad-hero">
@@ -37,12 +39,12 @@ function renderShell(profile, user, examDate){
   <div class="o-eyebrow">OFFICIAL EXAMINATION</div><h2>QCO Science Olympiad 2027</h2>
   <p>২ জানুয়ারি ২০২৭ · রাত ৮:০০টা–৯:০০টা (বাংলাদেশ সময়) · ৬০ মিনিট</p>
   <p><b>Your category:</b> ${escapeHtml(category)}</p>
-  <div class="o-actions"><button class="o-btn" id="joinOlympiadExam" type="button" disabled>পরীক্ষায় যোগ দিন</button></div>
-  <p class="o-message" id="olympiadExamStatus" role="status">পরীক্ষা ২ জানুয়ারি রাত ৮টায় স্বয়ংক্রিয়ভাবে চালু হবে।</p>
+  <div class="o-actions">${examId?`<a class="o-btn" id="joinOlympiadExam" href="science-olympiad-2027-exam.html?id=${encodeURIComponent(examId)}">পরীক্ষায় যোগ দিন →</a>`:`<span class="o-message error">আপনার নিবন্ধনে ক্যাটাগরি পাওয়া যায়নি। QCO-এর সঙ্গে যোগাযোগ করুন।</span>`}</div>
+  <p class="o-message" id="olympiadExamStatus" role="status">পরীক্ষার লিংক আপনার নিবন্ধিত ক্যাটাগরির জন্য নির্ধারিত। ২ জানুয়ারি ২০২৭ রাত ৮টায় পরীক্ষা শুরু হবে।</p>
  </section>
  <div class="olympiad-grid">
   <section class="o-card"><div class="o-eyebrow">EXAM COUNTDOWN</div><h2>Time until the Olympiad</h2><div id="examCountdown" class="countdown" aria-live="polite"></div><div class="o-stat-grid"><div class="o-stat"><span>Participant level</span><strong>${escapeHtml(category)}</strong></div><div class="o-stat"><span>Registration status</span><strong>Registered</strong></div><div class="o-stat"><span>Exam format</span><strong>Online</strong></div></div></section>
-  <section class="o-card"><div class="o-eyebrow">IMPORTANT INFORMATION</div><h2>Before examination</h2><div class="o-note">The examination date is <b>Saturday, 2 January 2027</b>. The exact start time, duration, exam link and detailed instructions will be announced through the official Notice Board and email. Please check this dashboard regularly.</div><div class="o-actions"><button class="o-btn secondary" id="printProfileBtn" type="button">Print profile</button><button class="o-btn secondary" id="refreshBtn" type="button">Refresh dashboard</button></div></section>
+  <section class="o-card"><div class="o-eyebrow">IMPORTANT INFORMATION</div><h2>Before examination</h2><div class="o-note">আপনার পরীক্ষার লিংক এই ড্যাশবোর্ডেই দেওয়া হয়েছে। আলাদা করে নাম, রেজিস্ট্রেশন নম্বর বা ক্যাটাগরি দিতে হবে না। নির্ধারিত সময়ে লিংকে প্রবেশ করলে নিবন্ধনের তথ্য অনুযায়ী পরীক্ষা চালু হবে।</div><div class="o-actions"><button class="o-btn secondary" id="printProfileBtn" type="button">Print profile</button><button class="o-btn secondary" id="refreshBtn" type="button">Refresh dashboard</button></div></section>
  </div>
  <section class="o-card o-section">
   <div class="profile-head"><div class="profile-avatar" id="profileAvatar">${escapeHtml(initials(name))}</div><div><div class="o-eyebrow">YOUR PARTICIPANT PROFILE</div><h2>${escapeHtml(name)}</h2><p>Registration ID: ${escapeHtml(reg)}</p></div></div>
