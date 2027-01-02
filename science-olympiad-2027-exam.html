@@ -1,19 +1,100 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b55"><title>QCO Science Olympiad Examination 2027</title><link rel="stylesheet" href="portal.css?v=so27-exam3"><link rel="stylesheet" href="olympiad-dashboard.css?v=2"><style>.so-exam-wrap{max-width:900px;margin:32px auto;padding:0 18px}.so-exam-card{background:#fff;border:1px solid #e3e9f2;border-radius:16px;padding:24px}.so-exam-timer{position:sticky;top:8px;background:#102b55;color:#fff;padding:14px 18px;border-radius:12px;font-weight:800;text-align:center;font-size:22px;z-index:5}.so-q{border:1px solid #e3e9f2;border-radius:12px;padding:16px;margin:16px 0}.so-q legend{font-weight:750;line-height:1.7;padding:0 5px}.so-opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e3e9f2;border-radius:9px;margin:8px 0;cursor:pointer}.so-opt:has(input:checked){border-color:#174c96;background:#eef4ff}.so-submit{background:#174c96;color:white;border:0;border-radius:9px;padding:13px 22px;font-weight:800;cursor:pointer}.so-muted{color:#718096}.so-error{color:#b42318}.so-exam-card,.so-exam-card *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.so-one-question{min-height:260px}.so-question-text{font-size:19px;line-height:1.7;margin:18px 0}.so-progress{height:7px;background:#e8edf5;border-radius:9px;overflow:hidden}.so-progress span{display:block;height:100%;background:#174c96;transition:width .2s}.so-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}.so-secondary{border:1px solid #ccd5e3;background:#fff;color:#18345d;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}.so-controls button:disabled{opacity:.4;cursor:not-allowed}.so-opt input{margin-top:5px}</style></head><body><header class="portal-header"><a class="portal-brand" href="student.html?olympiadAuth=2027"><b>Q</b><span>QCO<small>SCIENCE OLYMPIAD 2027</small></span></a><a class="back-link" href="student.html?olympiadAuth=2027">Student Dashboard</a></header><main class="so-exam-wrap"><section class="so-exam-card"><span class="eyebrow">OFFICIAL ONLINE EXAMINATION</span><h1 id="title">Loading examination…</h1><p id="intro" class="so-muted"></p><div id="status" role="status"></div><div id="exam"></div></section></main><script>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a36">
+<title>QCO Science Olympiad 2027 | Examination</title>
+<link rel="stylesheet" href="portal.css?v=so27-exam3">
+<link rel="stylesheet" href="olympiad-dashboard.css?v=2">
+<style>
+:root{color-scheme:light;--navy:#071a36;--blue:#1456a0;--ink:#10213d;--muted:#6b7b94}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.portal-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e4eaf3;box-shadow:0 5px 24px rgba(12,34,68,.05);position:relative;z-index:2}
+.portal-brand b{background:linear-gradient(145deg,#123b70,#071a36);box-shadow:0 7px 18px #0b2c5a25}
+.so-exam-wrap{width:min(100% - 32px,980px);margin:34px auto 60px}
+.so-exam-card{position:relative;overflow:hidden;background:#fff;border:1px solid #e2e9f3;border-radius:26px;padding:clamp(22px,5vw,54px);box-shadow:0 24px 70px rgba(15,42,82,.09)}
+.so-exam-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#0d3c78,#2c7be5,#69b8ff)}
+.so-hero{position:relative;border-radius:21px;padding:clamp(24px,5vw,48px);background:radial-gradient(circle at 88% 12%,#397edb55,transparent 34%),linear-gradient(135deg,#071a36 0%,#0c2e5e 58%,#164d8e 100%);color:white;overflow:hidden}
+.so-hero:after{content:"Q";position:absolute;right:22px;bottom:-95px;font-size:260px;line-height:1;font-weight:900;color:#ffffff0a;pointer-events:none}
+.so-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9d8ff;font-size:11px;letter-spacing:2px;font-weight:850;text-transform:uppercase}
+.so-live-dot{width:8px;height:8px;border-radius:50%;background:#69e5b1;box-shadow:0 0 0 5px #69e5b122}
+#title{position:relative;z-index:1;font-size:clamp(29px,5vw,48px);line-height:1.16;letter-spacing:-1.5px;margin:22px 0 12px;color:#fff;font-weight:850}
+#intro{position:relative;z-index:1;color:#d5e5fb;font-size:clamp(14px,2vw,17px);line-height:1.8;margin:0;max-width:640px}
+.so-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:1}
+.so-meta span{border:1px solid #ffffff2b;background:#ffffff12;border-radius:999px;padding:9px 13px;color:#e8f2ff;font-size:12px;font-weight:650}
+.so-count-area{margin:26px 0 0;padding:clamp(20px,4vw,34px);border:1px solid #e4ebf5;border-radius:20px;background:linear-gradient(180deg,#fbfdff,#f6f9fe)}
+.so-count-label{text-align:center;color:#526783;font-size:12px;font-weight:850;letter-spacing:1.6px;text-transform:uppercase}
+#status{margin-top:16px;text-align:center;color:#17365f;font-weight:750}
+.so-countdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:600px;margin:0 auto}
+.so-time{background:#fff;border:1px solid #e2eaf5;border-radius:15px;padding:17px 8px 14px;text-align:center;box-shadow:0 8px 24px #0e37600a}
+.so-time strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(30px,6vw,48px);line-height:1.1;letter-spacing:-1.5px;color:#0d3263}
+.so-time small{display:block;margin-top:7px;font-size:10px;letter-spacing:1.5px;font-weight:850;color:#7b8ba2}
+.so-release{margin:20px auto 0;display:flex;align-items:center;justify-content:center;gap:9px;color:#47617f;font-size:13px;text-align:center}
+.so-release b{color:#123d77}
+.so-footnote{margin:22px 0 0;text-align:center;color:#8290a4;font-size:12px;line-height:1.7}
+.so-exam-card .eyebrow{display:none}
+.so-q{border:1px solid #e3e9f2;border-radius:14px;padding:18px;margin:16px 0}
+.so-opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e3e9f2;border-radius:10px;margin:8px 0;cursor:pointer}
+.so-opt:has(input:checked){border-color:#174c96;background:#eef4ff}
+.so-submit{background:#174c96;color:white;border:0;border-radius:10px;padding:13px 22px;font-weight:800;cursor:pointer}
+.so-muted{color:var(--muted)}
+.so-error{color:#b42318}
+.so-exam-card,.so-exam-card *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.so-one-question{min-height:260px}
+.so-question-text{font-size:19px;line-height:1.7;margin:18px 0}
+.so-progress{height:7px;background:#e8edf5;border-radius:9px;overflow:hidden}
+.so-progress span{display:block;height:100%;background:#174c96;transition:width .2s}
+.so-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}
+.so-secondary{border:1px solid #ccd5e3;background:#fff;color:#18345d;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}
+.so-controls button:disabled{opacity:.4;cursor:not-allowed}
+.so-opt input{margin-top:5px}
+@media(max-width:560px){.so-exam-wrap{width:calc(100% - 20px);margin:18px auto 36px}.so-exam-card{padding:12px;border-radius:20px}.so-hero{border-radius:16px;padding:25px 20px}.so-time{padding:15px 4px 12px}.so-time small{font-size:9px}.so-count-area{padding:19px 12px;border-radius:16px}.so-meta span{font-size:11px}.portal-header{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:no-preference){.so-time{animation:rise .55s both}.so-time:nth-child(2){animation-delay:.08s}.so-time:nth-child(3){animation-delay:.16s}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+</head>
+<body>
+<header class="portal-header">
+<a class="portal-brand" href="student.html?olympiadAuth=2027"><b>Q</b><span>QCO<small>SCIENCE OLYMPIAD 2027</small></span></a>
+<a class="back-link" href="student.html?olympiadAuth=2027">Student Dashboard</a>
+</header>
+<main class="so-exam-wrap">
+<section class="so-exam-card">
+<div class="so-hero">
+<div class="so-kicker"><span class="so-live-dot"></span> Official online examination</div>
+<h1 id="title">QCO Science Olympiad 2027</h1>
+<p id="intro">প্রশ্নপত্র রাত ৮:০০টায় প্রকাশিত হবে।</p>
+<div class="so-meta"><span>02 January 2027</span><span>8:00 PM – 9:00 PM</span><span>Bangladesh Time (UTC+6)</span></div>
+</div>
+<section class="so-count-area" id="countArea">
+<div class="so-count-label">প্রশ্নপত্র প্রকাশ হতে বাকি</div>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="so-release">নির্ধারিত সময় <b>রাত ৮:০০টা</b> · পেজ খোলা রাখুন</div>
+</section>
+<div id="exam"></div>
+<p class="so-footnote" id="footnote">Quiz Competition Organization · QCO Science Olympiad 2027</p>
+</section>
+</main>
+<script>
 (function(){
  const start=new Date("2027-01-02T20:00:00+06:00").getTime();
- const title=document.getElementById("title"),intro=document.getElementById("intro"),status=document.getElementById("status"),exam=document.getElementById("exam");
+ const title=document.getElementById("title"),intro=document.getElementById("intro"),status=document.getElementById("status"),exam=document.getElementById("exam"),countArea=document.getElementById("countArea"),footnote=document.getElementById("footnote");
  let loaded=false,timer=null;
  function loadExam(){
   if(loaded)return;loaded=true;if(timer)clearInterval(timer);
-  const script=document.createElement("script");script.type="module";script.src="science-olympiad-2027-exam.js?v=7";document.body.appendChild(script);
+  countArea.hidden=true;footnote.hidden=true;
+  intro.textContent="পরীক্ষা শুরু হয়েছে। আপনার প্রশ্নপত্র লোড হচ্ছে…";
+  const script=document.createElement("script");script.type="module";script.src="science-olympiad-2027-exam.js?v=8";document.body.appendChild(script);
  }
  function tick(){
   const left=start-Date.now();
-  if(left<=0){title.textContent="QCO Science Olympiad 2027";intro.textContent="পরীক্ষা শুরু হচ্ছে—প্রশ্নপত্র লোড হচ্ছে…";status.textContent="";exam.replaceChildren();loadExam();return;}
-  title.textContent="QCO Science Olympiad 2027";
-  intro.textContent="প্রশ্নপত্র রাত ৮:০০টায় প্রকাশিত হবে।";
-  status.className="";status.textContent="প্রশ্নপত্র প্রকাশ হতে বাকি: "+String(Math.floor(left/3600000)).padStart(2,"0")+":"+String(Math.floor(left%3600000/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");
+  if(left<=0){loadExam();return;}
+  const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+  status.innerHTML='<div class="so-countdown"><div class="so-time"><strong>'+String(h).padStart(2,"0")+'</strong><small>HOURS</small></div><div class="so-time"><strong>'+String(m).padStart(2,"0")+'</strong><small>MINUTES</small></div><div class="so-time"><strong>'+String(s).padStart(2,"0")+'</strong><small>SECONDS</small></div></div>';
  }
  if(Date.now()>=start)loadExam();else{tick();timer=setInterval(tick,1000);}
 })();
-</script></body></html>
+</script>
+</body>
+</html>
