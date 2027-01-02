@@ -6,12 +6,14 @@ const app=getApps().find(a=>a.name==="QCOScienceOlympiad2027")||initializeApp(fi
 const auth=getAuth(app),db=getFirestore(app,"(default)");
 const form=document.getElementById("quickExamForm"),button=document.getElementById("startButton"),message=document.getElementById("message");
 const quizIds={"School Level":"qco-so27-school","College Level":"qco-so27-college","University Level":"qco-so27-university"};
+const fixedCategory=document.body.dataset.category||"";
 form.addEventListener("submit",async e=>{
  e.preventDefault();button.disabled=true;button.textContent="তথ্য যাচাই হচ্ছে…";message.textContent="";
  try{
   await setPersistence(auth,browserLocalPersistence);
   const user=auth.currentUser|| (await signInAnonymously(auth)).user;
   const data=Object.fromEntries(new FormData(form).entries());
+  if(fixedCategory)data.category=fixedCategory;
   data.fullName=data.fullName.trim();data.institution=data.institution.trim();data.email=data.email.trim().toLowerCase();data.studentClass=(data.studentClass||"").trim();
   if(!quizIds[data.category])throw new Error("সঠিক ক্যাটাগরি নির্বাচন করো।");
   await setDoc(doc(db,"olympiadGuestExams",user.uid),{uid:user.uid,fullName:data.fullName,email:data.email,institution:data.institution,category:data.category,studentClass:data.studentClass,source:"quick-exam-portal",createdAt:serverTimestamp()});
