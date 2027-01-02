@@ -7,7 +7,7 @@ const app=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig)
 let button,note,working=false;
 onAuthStateChanged(auth,async user=>{
  const host=document.getElementById("olympiadManagement");if(!host)return;
- if(!button){button=document.createElement("button");button.id="seedOlympiadQuestions";button.type="button";button.className="primary-btn";button.style.marginTop="12px";button.textContent="Install 3 Olympiad Question Banks";note=document.createElement("p");note.className="message";note.id="seedOlympiadStatus";note.setAttribute("role","status");host.append(button,note);}
+ button=document.getElementById("seedOlympiadQuestions");note=document.getElementById("seedOlympiadStatus");if(!button){button=document.createElement("button");button.id="seedOlympiadQuestions";button.type="button";button.className="primary-btn";button.style.marginTop="12px";button.textContent="Install 3 Olympiad Question Banks";host.append(button);}if(!note){note=document.createElement("p");note.className="message";note.id="seedOlympiadStatus";note.setAttribute("role","status");button.insertAdjacentElement("afterend",note);}
  button.disabled=true;
  if(!user){note.textContent="Admin login required.";return;}
  try{
