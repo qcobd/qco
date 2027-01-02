@@ -163,10 +163,35 @@ async function boot(user){
 if(!firebaseConfigured){root.innerHTML='<div class="o-empty">QCO portal configuration is incomplete. Please contact QCO.</div>';}
 else (async()=>{
  try{
+  // Registration has existed in both the legacy default Auth app and the
+  // dedicated Olympiad Auth app. Do not select an app by preference alone:
+  // select the anonymous session that actually owns a valid Olympiad profile.
   const [defaultUser,namedUser]=await Promise.all([waitForAuth(defaultAuth),waitForAuth(olympiadAuth)]);
-  auth=namedUser?.isAnonymous?olympiadAuth:(defaultUser?.isAnonymous?defaultAuth:olympiadAuth);
+  const candidates=[
+   {instance:olympiadAuth,user:namedUser},
+   {instance:defaultAuth,user:defaultUser}
+  ].filter(x=>x.user?.isAnonymous);
+  let linked=null;
+  for(const candidate of candidates){
+   const candidateDb=getFirestore(candidate.instance.app,"(default)");
+   try{
+    const snap=await getDoc(doc(candidateDb,"users",candidate.user.uid));
+    const data=snap.exists()?snap.data():null;
+    if(data?.role==="student"&&data?.accountType==="science-olympiad-2027"){
+     linked={auth:candidate.instance,db:candidateDb,user:candidate.user};
+     break;
+    }
+   }catch(checkError){console.warn("Could not check Olympiad session:",checkError);}
+  }
+  if(linked){
+   auth=linked.auth;db=linked.db;
+   await boot(linked.user);
+   return;
+  }
+  // If neither saved session belongs to a participant, keep the legacy
+  // default session behavior so the existing explanatory state is shown.
+  auth=defaultUser?.isAnonymous?defaultAuth:olympiadAuth;
   db=getFirestore(auth.app,"(default)");
-  const user=auth.currentUser || (await signInAnonymously(auth)).user;
-  await boot(user);
+  root.innerHTML='<section class="o-card"><h2>No Science Olympiad registration found</h2><p>This browser session is not linked to a Science Olympiad 2027 registration. If you registered on another browser or device, open the dashboard on the same browser used during registration.</p><a class="o-btn" href="science-olympiad-2027-registration.html">Open Registration</a></section>';
  }catch(e){console.error(e);root.innerHTML='<div class="o-empty">Your participant session could not be opened. Please refresh or contact QCO support.</div>';}
 })();
