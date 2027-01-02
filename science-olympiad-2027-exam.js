@@ -91,6 +91,7 @@ function installExamGuards(){
   document.addEventListener("visibilitychange",visibilityHandler);
   window.addEventListener("blur",blurHandler);
   ["copy","cut","contextmenu"].forEach(type=>window.addEventListener(type,blockedHandler,true));
+   showIntegrityNotice("নকলবিরোধী পর্যবেক্ষণ চালু আছে। ট্যাব ছাড়লে বা কপি করার চেষ্টা করলে সতর্কবার্তা আসবে।");
 
   if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
   const duration=30,order=shuffle(questions.map((_,i)=>i));
