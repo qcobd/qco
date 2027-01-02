@@ -72,11 +72,11 @@ function installExamGuards(){
   if(Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("পরীক্ষার সময় শেষ হয়েছে। নতুন করে পরীক্ষা শুরু করা যাবে না।",true);return;}
   const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
   const quiz=snap.data();if(quiz.category!==participant.category)throw new Error("This question paper does not match your registered category.");
-  $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৬০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
+  $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৩০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
   if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
-  const duration=Number(quiz.durationMinutes)||60,order=shuffle(questions.map((_,i)=>i));
+  const duration=30,order=shuffle(questions.map((_,i)=>i));
   const savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
   let started=old.exists()?Number(old.data().startedAt):0;
   if(!old.exists()){started=Date.now();await setDoc(ref,{uid:user.uid,quizId,quizTitle:quiz.title,status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});}
