@@ -170,7 +170,7 @@ else (async()=>{
   const candidates=[
    {instance:olympiadAuth,user:namedUser},
    {instance:defaultAuth,user:defaultUser}
-  ].filter(x=>x.user?.isAnonymous);
+  ].filter(x=>!!x.user);
   let linked=null;
   for(const candidate of candidates){
    const candidateDb=getFirestore(candidate.instance.app,"(default)");
