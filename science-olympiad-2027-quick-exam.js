@@ -7,10 +7,10 @@ const auth=getAuth(app),db=getFirestore(app,"(default)");
 const form=document.getElementById("quickExamForm"),button=document.getElementById("startButton"),message=document.getElementById("message");
 const quizIds={"School Level":"qco-so27-school","College Level":"qco-so27-college","University Level":"qco-so27-university"};
 const fixedCategory=document.body.dataset.category||"";
-const ENTRY_START=Date.parse("2027-01-02T20:00:00+06:00"),ENTRY_END=Date.parse("2027-01-02T21:00:00+06:00");
+const ENTRY_START=Date.parse("2027-01-02T20:00:00+06:00"),ENTRY_END=Date.parse("2027-01-02T21:30:00+06:00");
 form.addEventListener("submit",async e=>{
  e.preventDefault();
- if(Date.now()<ENTRY_START||Date.now()>=ENTRY_END){message.textContent="পরীক্ষায় প্রবেশের সময় রাত ৮:০০টা থেকে ৯:০০টা পর্যন্ত।";return;}
+ if(Date.now()<ENTRY_START||Date.now()>=ENTRY_END){message.textContent="পরীক্ষায় প্রবেশের সময় রাত ৮:০০টা থেকে ৯:৩০টা পর্যন্ত।";return;}
  button.disabled=true;button.textContent="তথ্য যাচাই হচ্ছে…";message.textContent="";
  try{
   await setPersistence(auth,browserLocalPersistence);
