@@ -192,6 +192,6 @@ else (async()=>{
   // default session behavior so the existing explanatory state is shown.
   auth=defaultUser?.isAnonymous?defaultAuth:olympiadAuth;
   db=getFirestore(auth.app,"(default)");
-  root.innerHTML='<section class="o-card"><h2>No Science Olympiad registration found</h2><p>This browser session is not linked to a Science Olympiad 2027 registration. If you registered on another browser or device, open the dashboard on the same browser used during registration.</p><a class="o-btn" href="science-olympiad-2027-registration.html">Open Registration</a></section>';
+  root.innerHTML='<section class="o-card"><h2>No Science Olympiad registration found</h2><p>This browser session is not linked to a Science Olympiad 2027 registration. If you have already registered, recover access using your registered email address.</p><a class="o-btn" href="science-olympiad-recovery.html">Recover Dashboard Access →</a> <a class="o-btn" href="science-olympiad-2027-registration.html">Open Registration</a></section>';
  }catch(e){console.error(e);root.innerHTML='<div class="o-empty">Your participant session could not be opened. Please refresh or contact QCO support.</div>';}
 })();
