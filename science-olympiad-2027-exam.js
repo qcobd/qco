@@ -88,14 +88,17 @@ function installExamGuards(){
   const back=document.createElement("button");back.type="button";back.className="so-secondary";back.textContent="পেছনে";
   const next=document.createElement("button");next.type="button";next.className="so-submit";next.textContent="পরের প্রশ্ন";
   const submit=document.createElement("button");submit.type="submit";submit.className="so-submit";submit.textContent="পরীক্ষা জমা দিন";
-  controls.append(back,next,submit);panel.append(progress,count,legend,options,controls);form.append(panel);root.append(form);
-  let current=0,finished=false,saving=false;
+  controls.append(back,next,submit);panel.append(progress,count,legend,options,review,nav,controls);form.append(panel);root.append(form);
+  let current=0,finished=false,saving=false;const flagged=Array(questions.length).fill(false);
   function render(){
    const originalIndex=order[current],q=questions[originalIndex];count.textContent="প্রশ্ন "+(current+1)+" / "+questions.length;bar.style.width=((current+1)/questions.length*100)+"%";legend.textContent=q.text;options.replaceChildren();
    const optionOrder=shuffle(q.options.map((_,i)=>i));
    optionOrder.forEach((optionIndex,displayIndex)=>{const label=document.createElement("label");label.className="so-opt";const radio=document.createElement("input");radio.type="radio";radio.name="current";radio.value=String(optionIndex);radio.checked=saved[originalIndex]===optionIndex;radio.addEventListener("change",()=>{saved[originalIndex]=optionIndex;localStorage.setItem(savedKey,JSON.stringify(saved))});label.append(radio,document.createTextNode(String.fromCharCode(65+displayIndex)+". "+q.options[optionIndex]));options.append(label);});
    back.disabled=current===0;next.hidden=current===questions.length-1;submit.hidden=current!==questions.length-1;
+   reviewBox.checked=!!flagged[current];nav.replaceChildren();
+   questions.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.className=(i===current?'current ':'')+(Number.isInteger(saved[order[i]])?'answered ':'')+(flagged[i]?'flagged':'');b.setAttribute('aria-label','প্রশ্ন '+(i+1)+(Number.isInteger(saved[order[i]])?', উত্তর দেওয়া হয়েছে':', উত্তর দেওয়া হয়নি')+(flagged[i]?', পরে দেখার জন্য চিহ্নিত':''));b.addEventListener('click',()=>{current=i;render()});nav.append(b);});
   }
+  reviewBox.addEventListener("change",()=>{flagged[current]=reviewBox.checked;render()});
   back.addEventListener("click",()=>{if(current>0){current--;render();}});
   next.addEventListener("click",()=>{if(current<questions.length-1){current++;render();}});
   render();installExamGuards();
