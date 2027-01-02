@@ -69,3 +69,30 @@ exports.submitQuiz = onCall(async (request) => {
     return {score, correct, total: keys.length};
   });
 });
+
+
+// Recover an existing anonymous Olympiad registration after the participant
+// proves control of the email address recorded at registration.
+exports.recoverScienceOlympiadAccess = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Verify your email address first.");
+  const email = String(request.auth.token.email || "").trim().toLowerCase();
+  if (!email || request.auth.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "A verified email address is required.");
+  }
+  const matches = await db.collection("scienceOlympiad2027Registrations")
+    .where("email", "==", email).limit(2).get();
+  if (matches.empty) throw new HttpsError("not-found", "No Science Olympiad registration was found for this verified email address.");
+  if (matches.size !== 1) throw new HttpsError("failed-precondition", "More than one registration uses this email. Please contact QCO support.");
+  const registration = matches.docs[0].data();
+  if (!registration.uid || !registration.registrationNumber) {
+    throw new HttpsError("failed-precondition", "The registration record is incomplete. Please contact QCO support.");
+  }
+  const profile = await db.doc("users/" + registration.uid).get();
+  if (!profile.exists || profile.data().accountType !== "science-olympiad-2027") {
+    throw new HttpsError("failed-precondition", "The participant profile is missing. Please contact QCO support.");
+  }
+  const customToken = await require("firebase-admin/auth").getAuth().createCustomToken(registration.uid, {
+    scienceOlympiad2027: true
+  });
+  return { customToken, registrationNumber: registration.registrationNumber };
+});
