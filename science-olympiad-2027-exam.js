@@ -4,7 +4,7 @@ import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from "https://
 import {firebaseConfig} from "./firebase-config.js";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),quizId=params.get("id");
 const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig),named=getApps().find(a=>a.name==="QCOScienceOlympiad2027")||initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
-const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:00:00+06:00");
+const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T20:30:00+06:00");
 function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
 function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
