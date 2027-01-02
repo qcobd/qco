@@ -37,10 +37,10 @@ function renderShell(profile, user, examDate){
  </section>
  <section class="o-card o-section" id="scienceOlympiadExamCard">
   <div class="o-eyebrow">OFFICIAL EXAMINATION</div><h2>QCO Science Olympiad 2027</h2>
-  <p>২ জানুয়ারি ২০২৭ · রাত ৮:০০টা–৯:০০টা (বাংলাদেশ সময়) · ৬০ মিনিট</p>
+  <p>২ জানুয়ারি ২০২৭ · রাত ৮:০০টা–৮:৩০টা (বাংলাদেশ সময়) · ৩০ মিনিট</p>
   <p><b>Your category:</b> ${escapeHtml(category)}</p>
   <div class="o-actions">${examId?`<a class="o-btn" id="joinOlympiadExam" href="science-olympiad-2027-exam.html?id=${encodeURIComponent(examId)}">পরীক্ষায় যোগ দিন →</a>`:`<span class="o-message error">আপনার নিবন্ধনে ক্যাটাগরি পাওয়া যায়নি। QCO-এর সঙ্গে যোগাযোগ করুন।</span>`}</div>
-  <p class="o-message" id="olympiadExamStatus" role="status">পরীক্ষার লিংক আপনার নিবন্ধিত ক্যাটাগরির জন্য নির্ধারিত। ২ জানুয়ারি ২০২৭ রাত ৮টায় পরীক্ষা শুরু হবে।</p>
+  <p class="o-message" id="olympiadExamStatus" role="status">পরীক্ষার লিংক আপনার নিবন্ধিত ক্যাটাগরির জন্য নির্ধারিত। ২ জানুয়ারি ২০২৭ রাত ৮টায় পরীক্ষা শুরু হবে এবং ৮:৩০টায় শেষ হবে।</p>
  </section>
  <div class="olympiad-grid">
   <section class="o-card"><div class="o-eyebrow">EXAM COUNTDOWN</div><h2>Time until the Olympiad</h2><div id="examCountdown" class="countdown" aria-live="polite"></div><div class="o-stat-grid"><div class="o-stat"><span>Participant level</span><strong>${escapeHtml(category)}</strong></div><div class="o-stat"><span>Registration status</span><strong>Registered</strong></div><div class="o-stat"><span>Exam format</span><strong>Online</strong></div></div></section>
