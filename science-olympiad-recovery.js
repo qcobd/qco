@@ -20,7 +20,7 @@ async function finishRecovery(){
   if(!credential.user.emailVerified)throw new Error("Email verification could not be confirmed.");
   const recover=httpsCallable(functions,"recoverScienceOlympiadAccess");
   const result=await recover({});
-  const olympiadApp=initializeApp(firebaseConfig,"QCOScienceOlympiad2027Recovery");
+  const olympiadApp=initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
   const olympiadAuth=getAuth(olympiadApp);
   await signOut(olympiadAuth).catch(()=>{});
   const {signInWithCustomToken}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
