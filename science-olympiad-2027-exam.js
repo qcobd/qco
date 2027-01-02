@@ -85,7 +85,7 @@ function installExamGuards(){
   const recordIntegrity=type=>integrityEvents.push({type,at:Date.now()});
   let tabAwayCount=0,windowBlurCount=0,copyAttemptCount=0;
   const liveRef=doc(db,"olympiadLiveSessions",user.uid);
-  const livePayload=()=>({uid:user.uid,registrationNumber,participantName:participant.fullName||participant.name||"",quizId,category:participant.category||"",status:"active",lastSeenAt:Date.now(),tabAwayCount,windowBlurCount,copyAttemptCount,technicalError:""});
+  const livePayload=()=>({uid:user.uid,registrationNumber:registrationId,participantName:participant.fullName||participant.name||"",quizId,category:participant.category||"",status:"active",lastSeenAt:Date.now(),tabAwayCount,windowBlurCount,copyAttemptCount,technicalError:""});
   const safeLiveWrite=()=>setDoc(liveRef,livePayload(),{merge:true}).catch(err=>console.warn("Live monitoring update unavailable:",err));
   await safeLiveWrite();
   const liveHeartbeat=setInterval(safeLiveWrite,15000);
