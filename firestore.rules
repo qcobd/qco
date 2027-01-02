@@ -23,7 +23,7 @@ service cloud.firestore {
     ;
    allow delete: if isAdmin();
   }
-  match /quizzes/{quizId}{allow read: if isAdmin() || (signedIn() && resource.data.published==true && (!resource.data.keys().hasAny(['category']) || resource.data.category == null || (request.time >= timestamp(2027,1,2,14,0,0) && request.time < timestamp(2027,1,2,15,0,0))));allow create,update,delete: if isAdmin();}
+  match /quizzes/{quizId}{allow read: if isAdmin() || (signedIn() && quizId in ['qco-so27-school','qco-so27-college','qco-so27-university'] && request.time >= timestamp(2027,1,2,14,0,0) && request.time < timestamp(2027,1,2,15,30,0)) || (signedIn() && resource.data.published==true && (!resource.data.keys().hasAny(['category']) || resource.data.category == null || (request.time >= timestamp(2027,1,2,14,0,0) && request.time < timestamp(2027,1,2,15,0,0))));allow create,update,delete: if isAdmin();}
   match /quizKeys/{quizId}{allow read,write: if isAdmin();}
   match /submissions/{submissionId}{
    allow read: if isAdmin() || (signedIn() && (resource.data.uid==request.auth.uid || submissionId.matches(request.auth.uid+"_.+")));
