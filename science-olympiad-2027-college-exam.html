@@ -29,7 +29,7 @@ button{width:100%;border:0;border-radius:11px;padding:15px;background:#174c96;co
 <main class="wrap"><section class="countdown-panel" aria-live="polite"><div class="countdown-kicker">OFFICIAL EXAMINATION COUNTDOWN</div><div class="countdown-caption">প্রশ্নপত্র ও পরীক্ষায় প্রবেশ চালু হতে বাকি</div><div class="countdown-grid" id="examCountdown"><div class="countdown-unit"><strong>--</strong><small>DAYS</small></div><div class="countdown-unit"><strong>--</strong><small>HOURS</small></div><div class="countdown-unit"><strong>--</strong><small>MINUTES</small></div><div class="countdown-unit"><strong>--</strong><small>SECONDS</small></div></div><p class="countdown-message" id="countdownMessage">২ জানুয়ারি ২০২৭ · রাত ৮:০০টা (বাংলাদেশ সময়)</p></section><section class="card">
 <span class="eyebrow">OFFICIAL ONLINE EXAMINATION</span>
 <h1>QCO Science Olympiad 2027</h1>
-<p>পরীক্ষায় প্রবেশের আগে নিচের তথ্যগুলো পূরণ করো। তথ্য জমা দেওয়ার পর তোমার ক্যাটাগরির একই ১০ প্রশ্নের, ৩০ মিনিটের পরীক্ষা শুরু হবে।</p>
+<p>পরীক্ষায় প্রবেশের আগে নিচের তথ্যগুলো পূরণ করো। তথ্য জমা দেওয়ার পর তোমার ক্যাটাগরির একই ১০ প্রশ্নের, ১ ঘণ্টার পরীক্ষা শুরু হবে।</p>
 <div class="note">আগে নিবন্ধন না করলেও এই পোর্টাল দিয়ে পরীক্ষায় প্রবেশ করা যাবে। তথ্য সঠিকভাবে দাও।</div>
 <form id="quickExamForm">
 <label class="field"><span>শিক্ষার্থীর পূর্ণ নাম *</span><input name="fullName" required minlength="2" maxlength="100" autocomplete="name" placeholder="তোমার নাম"></label>
@@ -46,15 +46,24 @@ button{width:100%;border:0;border-radius:11px;padding:15px;background:#174c96;co
 <script>
 (function(){
  const start=Date.parse("2027-01-02T20:00:00+06:00");
+ const end=Date.parse("2027-01-02T21:00:00+06:00");
  const box=document.getElementById("examCountdown");
  const note=document.getElementById("countdownMessage");
  const button=document.getElementById("startButton");
  const form=document.getElementById("quickExamForm");
  function tick(){
   const left=start-Date.now();
-  if(left<=0){
+  if(Date.now()>=end){
+   box.innerHTML='<div class="countdown-unit" style="grid-column:1/-1"><strong>CLOSED</strong><small>ENTRY CLOSED</small></div>';
+   note.textContent="পরীক্ষায় প্রবেশের সময় শেষ হয়েছে।";
+   button.disabled=true;
+   button.textContent="প্রবেশের সময় শেষ";
+   const availability=document.getElementById("entryAvailability");if(availability)availability.textContent="রাত ৯:০০টার পর নতুন করে পরীক্ষায় প্রবেশ করা যাবে না।";
+   return;
+  }
+  if(Date.now()>=start){
    box.innerHTML='<div class="countdown-unit" style="grid-column:1/-1"><strong>LIVE</strong><small>EXAM ACCESS OPEN</small></div>';
-   note.textContent="পরীক্ষায় প্রবেশ এখন চালু। তথ্য পূরণ করে এগিয়ে যাও।";
+   note.textContent="রাত ৮:০০টা থেকে ৯:০০টার মধ্যে যেকোনো সময় প্রবেশ করো। প্রবেশের পর তোমার ১ ঘণ্টা সময় থাকবে।";
    button.disabled=false;
    button.textContent="তথ্য জমা দিয়ে পরীক্ষায় প্রবেশ";
    const availability=document.getElementById("entryAvailability");if(availability)availability.textContent="পরীক্ষায় প্রবেশ চালু হয়েছে। তথ্য পূরণ করে এগিয়ে যাও।";
@@ -66,7 +75,7 @@ button{width:100%;border:0;border-radius:11px;padding:15px;background:#174c96;co
   button.textContent="রাত ৮:০০টায় প্রবেশ চালু হবে";
  }
  tick();
- const timer=setInterval(()=>{tick();if(Date.now()>=start)clearInterval(timer)},1000);
+ const timer=setInterval(()=>{tick();if(Date.now()>=end)clearInterval(timer)},1000);
 })();
 </script>
 
