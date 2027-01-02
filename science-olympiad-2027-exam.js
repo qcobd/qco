@@ -7,6 +7,13 @@ const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig
 const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T20:30:00+06:00");
 function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
 function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
+
+function showIntegrityNotice(message){
+ let box=document.getElementById("qco-integrity-notice");
+ if(!box){box=document.createElement("div");box.id="qco-integrity-notice";box.setAttribute("role","alert");box.setAttribute("aria-live","assertive");Object.assign(box.style,{position:"fixed",top:"10px",left:"50%",transform:"translateX(-50%)",width:"min(92vw,680px)",zIndex:"99999",padding:"13px 17px",borderRadius:"12px",background:"#8f1d24",color:"#fff",boxShadow:"0 8px 28px rgba(0,0,0,.24)",fontWeight:"800",fontSize:"14px",lineHeight:"1.55",textAlign:"center",border:"1px solid #ffffff45"});document.body.append(box);}
+ box.textContent="⚠ সতর্কবার্তা · "+message;box.style.display="block";
+ clearTimeout(window.__qcoNoticeTimer);window.__qcoNoticeTimer=setTimeout(()=>{box.style.display="none"},6500);
+}
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function installExamGuards(){
  const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return false;};
@@ -78,9 +85,9 @@ function installExamGuards(){
   const integrityEvents=[];
   const recordIntegrity=type=>integrityEvents.push({type,at:Date.now()});
   let tabAwayCount=0,windowBlurCount=0,copyAttemptCount=0;
-  const visibilityHandler=()=>{if(document.hidden){tabAwayCount++;recordIntegrity("tab_hidden");msg("সতর্কতা: পরীক্ষার ট্যাব ছেড়ে যাওয়ার ঘটনা নথিভুক্ত হয়েছে। আবার পরীক্ষায় ফিরে আসুন।",true);}};
-  const blurHandler=()=>{windowBlurCount++;recordIntegrity("window_blur");};
-  const blockedHandler=()=>{copyAttemptCount++;recordIntegrity("copy_attempt");};
+  const visibilityHandler=()=>{if(document.hidden){tabAwayCount++;recordIntegrity("tab_hidden");showIntegrityNotice("আপনি পরীক্ষার ট্যাব ছেড়েছেন। এই ঘটনাটি নথিভুক্ত হয়েছে। পরীক্ষায় ফিরে আসুন।");}};
+  const blurHandler=()=>{windowBlurCount++;recordIntegrity("window_blur");showIntegrityNotice("পরীক্ষার উইন্ডো থেকে ফোকাস সরে গেছে। ঘটনাটি নথিভুক্ত হয়েছে।");};
+  const blockedHandler=()=>{copyAttemptCount++;recordIntegrity("copy_attempt");showIntegrityNotice("কপি/কাট বা কনটেক্সট মেনু ব্যবহারের চেষ্টা শনাক্ত হয়েছে।");};
   document.addEventListener("visibilitychange",visibilityHandler);
   window.addEventListener("blur",blurHandler);
   ["copy","cut","contextmenu"].forEach(type=>document.addEventListener(type,blockedHandler,true));
