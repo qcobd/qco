@@ -15,6 +15,20 @@ onAuthStateChanged(auth,async user=>{
   $("authStatus").textContent="অ্যাডমিন যাচাই সফল। এখন বিভাগ বেছে টেস্ট শুরু করুন।";$("setup").hidden=false;
  }catch(e){$("authStatus").textContent="অ্যাডমিন যাচাই করা যায়নি: "+(e.message||e);}
 });
+
+function showIntegrityNotice(message){
+ let box=document.getElementById("qco-integrity-notice");
+ if(!box){box=document.createElement("div");box.id="qco-integrity-notice";box.setAttribute("role","alert");box.setAttribute("aria-live","assertive");Object.assign(box.style,{position:"fixed",top:"10px",left:"50%",transform:"translateX(-50%)",width:"min(92vw,680px)",zIndex:"99999",padding:"13px 17px",borderRadius:"12px",background:"#8f1d24",color:"#fff",boxShadow:"0 8px 28px rgba(0,0,0,.24)",fontWeight:"800",fontSize:"14px",lineHeight:"1.55",textAlign:"center",border:"1px solid #ffffff45"});document.body.append(box);}
+ box.textContent="⚠ সতর্কবার্তা · "+message;box.style.display="block";
+ clearTimeout(window.__qcoNoticeTimer);window.__qcoNoticeTimer=setTimeout(()=>{box.style.display="none"},6500);
+}
+
+let integrityTabAway=0,integrityBlur=0,integrityCopy=0;
+function installTestIntegrityMonitor(){
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){integrityTabAway++;showIntegrityNotice("আপনি টেস্টের ট্যাব ছেড়েছেন। ঘটনাটি নথিভুক্ত হয়েছে।");}});
+ window.addEventListener("blur",()=>{integrityBlur++;showIntegrityNotice("টেস্ট উইন্ডো থেকে ফোকাস সরে গেছে।");});
+ ["copy","cut","contextmenu"].forEach(type=>window.addEventListener(type,()=>{integrityCopy++;showIntegrityNotice("কপি/কাট বা কনটেক্সট মেনু ব্যবহারের চেষ্টা শনাক্ত হয়েছে।");},true));
+}
 function render(){
  const [q,opts]=questions[current];const field=document.createElement("fieldset");field.className="test-q";
  const legend=document.createElement("legend");legend.textContent=(current+1)+". "+q;field.append(legend);
@@ -34,5 +48,5 @@ function finish(auto=false){
 $("flagQuestion").addEventListener("change",e=>{flags[current]=e.target.checked;render()});
 $("prevTest").addEventListener("click",()=>{if(current>0){current--;render();}});
 $("nextTest").addEventListener("click",()=>{if(current<questions.length-1){current++;render();}});
-$("startTest").addEventListener("click",()=>{if(!approved)return;const quiz=OLYMPIAD_QUIZZES[$("category").value];questions=quiz.questions;answers=Array(questions.length).fill(-1);flags=Array(questions.length).fill(false);current=0;$("paperTitle").textContent=quiz.title;$("result").hidden=true;$("paper").hidden=false;$("setup").hidden=true;render();deadline=Date.now()+30*60*1000;const update=()=>{const left=Math.max(0,deadline-Date.now());$("timer").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)finish(true)};update();tick=setInterval(update,1000);$("paper").scrollIntoView({behavior:"smooth"});});
+$("startTest").addEventListener("click",()=>{if(!approved)return;integrityTabAway=0;integrityBlur=0;integrityCopy=0;installTestIntegrityMonitor();const quiz=OLYMPIAD_QUIZZES[$("category").value];questions=quiz.questions;answers=Array(questions.length).fill(-1);flags=Array(questions.length).fill(false);current=0;$("paperTitle").textContent=quiz.title;$("result").hidden=true;$("paper").hidden=false;$("setup").hidden=true;render();deadline=Date.now()+30*60*1000;const update=()=>{const left=Math.max(0,deadline-Date.now());$("timer").textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)finish(true)};update();tick=setInterval(update,1000);$("paper").scrollIntoView({behavior:"smooth"});});
 $("testForm").addEventListener("submit",e=>{e.preventDefault();if(confirm("টেস্ট জমা দিয়ে স্কোর দেখতে চান?"))finish(false)});
