@@ -27,6 +27,7 @@ function installExamGuards(){
  // Integrity signals are advisory only; browser events cannot prove cheating.
 }
 (async()=>{
+ let diagnosticStage="পরীক্ষা শুরু";
  try{
   // Before the official start time, show only a local countdown.
   // Avoid all Firebase reads until the exam window opens.
@@ -47,6 +48,7 @@ function installExamGuards(){
    const countdownTimer=setInterval(updateCountdown,1000);
    return;
   }
+  diagnosticStage="অ্যাকাউন্ট যাচাই";
   const [u1,u2]=await Promise.all([wait(a1),wait(a2)]);
   let auth=null,user=null,db=null,participant=null;
   if(params.get("guest")==="1"){
@@ -76,10 +78,12 @@ function installExamGuards(){
   const registrationId=String(participant.registrationNumber||participant.studentId||participant.registrationId||"").trim().toUpperCase();
   const earlyAccess=registrationId==="QCO-SO27-314";
   if(Date.now()<START&&!earlyAccess){$("title").textContent="QCO Science Olympiad 2027";$("intro").textContent="আপনার নিবন্ধিত ক্যাটাগরির পরীক্ষা নির্ধারিত সময়ে চালু হবে।";msg("পরীক্ষা রাত ৮:০০টায় শুরু হবে। ৮টা বাজলেই প্রশ্নপত্র স্বয়ংক্রিয়ভাবে লোড হবে—এই পেজ খোলা রাখুন।");setTimeout(()=>location.reload(),Math.max(1000,START-Date.now()+1000));return;}
+  diagnosticStage="প্রশ্নব্যাংক পড়া";
   const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
   const quiz=snap.data();if(quiz.category!==participant.category)throw new Error("This question paper does not match your registered category.");
   $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৩০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
+  diagnosticStage="আগের জমা পরীক্ষা যাচাই";
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
   const integrityEvents=[];
   const recordIntegrity=type=>integrityEvents.push({type,at:Date.now()});
@@ -87,6 +91,7 @@ function installExamGuards(){
   const liveRef=doc(db,"olympiadLiveSessions",user.uid);
   const livePayload=()=>({uid:user.uid,registrationNumber:registrationId,participantName:participant.fullName||participant.name||"",quizId,category:participant.category||"",status:"active",lastSeenAt:Date.now(),tabAwayCount,windowBlurCount,copyAttemptCount,technicalError:""});
   const safeLiveWrite=()=>setDoc(liveRef,livePayload(),{merge:true}).catch(err=>console.warn("Live monitoring update unavailable:",err));
+  diagnosticStage="লাইভ মনিটরিং চালু";
   await safeLiveWrite();
   const liveHeartbeat=setInterval(safeLiveWrite,15000);
   let lastEmergencyNotice="";const emergencyPoll=setInterval(async()=>{try{const control=await getDoc(doc(db,"olympiadControl","current"));const data=control.exists()?control.data():{};const notice=String(data.emergencyNotice||"");const stamp=String(data.noticeUpdatedClientAt||"");if(notice&&stamp!==lastEmergencyNotice){lastEmergencyNotice=stamp;showIntegrityNotice("জরুরি নোটিশ: "+notice);}}catch(err){console.warn("Emergency notice check failed:",err)}},12000);
@@ -132,5 +137,5 @@ function installExamGuards(){
   async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now(),integrity:{tabAwayCount,windowBlurCount,copyAttemptCount,eventCount:integrityEvents.length,events:integrityEvents.slice(0,100),reviewRequired:tabAwayCount>0||copyAttemptCount>0}});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);clearInterval(liveHeartbeat);clearInterval(emergencyPoll);await setDoc(liveRef,{status:"submitted",lastSeenAt:Date.now(),submittedAt:serverTimestamp(),tabAwayCount,windowBlurCount,copyAttemptCount},{merge:true}).catch(()=>{});document.removeEventListener("visibilitychange",visibilityHandler);window.removeEventListener("blur",blurHandler);["copy","cut","contextmenu"].forEach(type=>window.removeEventListener(type,blockedHandler,true));form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;await setDoc(liveRef,{status:"error",technicalError:String(e.code||e.message||"Submission failed"),lastSeenAt:Date.now()},{merge:true}).catch(()=>{});msg("জমা দেওয়া যায়নি: "+e.message,true);}}
   const tick=setInterval(()=>{const left=Math.max(0,deadline-Date.now());timer.textContent="সময় বাকি: "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)send(true)},1000);
   form.addEventListener("submit",e=>{e.preventDefault();send(false);});
- }catch(e){console.error(e);msg(e.message||"পরীক্ষা লোড করা যায়নি।",true);}
+ }catch(e){console.error("QCO exam startup failure at:",diagnosticStage,e);msg((e.message||"পরীক্ষা লোড করা যায়নি।")+" (ধাপ: "+diagnosticStage+")",true);}
 })();
