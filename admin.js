@@ -125,9 +125,8 @@ async function deleteOlympiadRegistration(id,d,button){
 async function viewOlympiadSubmission(attemptId,data,row){
  let panel=row.querySelector(".submission-details");
  if(panel){panel.hidden=!panel.hidden;return;}
- panel=document.createElement("div");panel.className="submission-details";panel.style.cssText="grid-column:1/-1;width:100%;padding:16px;margin-top:12px;border:1px solid #dce5f1;border-radius:12px;background:#f8faff";row.style.flexWrap="wrap";
- panel.textContent="Loading participant information and answer sheet…";row.append(panel);
- const addLine=(label,value)=>{const p=document.createElement("p");p.style.cssText="margin:6px 0;line-height:1.5";const b=document.createElement("b");b.textContent=label+": ";p.append(b,document.createTextNode(value==null||value===""?"—":String(value)));panel.append(p)};
+ panel=document.createElement("div");panel.className="submission-details";row.style.flexWrap="wrap";panel.textContent="Loading participant information and answer sheet…";row.append(panel);
+ const addMeta=(root,label,value)=>{const box=document.createElement("div");box.className="admin-so-meta";const key=document.createElement("b"),val=document.createElement("span");key.textContent=label;val.textContent=value==null||value===""?"—":String(value);box.append(key,val);root.append(box);};
  try{
   const [studentSnap,quizSnap,keySnap]=await Promise.all([
    getDoc(doc(db,"users",data.uid)),
@@ -138,27 +137,44 @@ async function viewOlympiadSubmission(attemptId,data,row){
   const quiz=quizSnap.exists()?quizSnap.data():{};
   const key=keySnap.exists()?keySnap.data():{};
   panel.replaceChildren();
-  const heading=document.createElement("h3");heading.textContent="Participant information";panel.append(heading);
-  addLine("Name",student.name||student.fullName||data.recipientName);
-  addLine("Registration ID",student.registrationNumber||student.studentId||data.registrationNumber);
-  addLine("Email",student.email);
-  addLine("Mobile",student.mobile);
-  addLine("Institution",student.school||student.institution);
-  addLine("Class / Academic level",student.studentClass);
-  addLine("Category",student.category||quiz.category);
-  addLine("Submission ID",attemptId);
-  addLine("Submitted at",data.submittedAt?.toDate?.().toLocaleString()||data.submittedClientAt||"—");
-  const sub=document.createElement("h3");sub.textContent="Answer sheet";sub.style.marginTop="18px";panel.append(sub);
+  const head=document.createElement("header");head.className="admin-so-paper-head";
+  const kicker=document.createElement("div");kicker.className="admin-so-kicker";kicker.textContent="QCO · SCIENCE OLYMPIAD 2027 · ADMIN REVIEW";
+  const heading=document.createElement("h3");heading.textContent=quiz.title||data.quizTitle||"Science Olympiad 2027";
+  const sub=document.createElement("p");sub.textContent="Submitted answer sheet · Private administrator view";
+  head.append(kicker,heading,sub);panel.append(head);
+  const candidate=document.createElement("div");candidate.className="admin-so-candidate";
+  addMeta(candidate,"Student name",student.name||student.fullName||data.recipientName);
+  addMeta(candidate,"Registration ID",student.registrationNumber||student.studentId||data.registrationNumber);
+  addMeta(candidate,"Email",student.email);addMeta(candidate,"Mobile",student.mobile);
+  addMeta(candidate,"Institution",student.school||student.institution);
+  addMeta(candidate,"Class / Academic level",student.studentClass);
+  addMeta(candidate,"Category",student.category||quiz.category);
+  addMeta(candidate,"Submitted at",data.submittedAt?.toDate?.().toLocaleString()||data.submittedClientAt||"—");
+  panel.append(candidate);
+  const list=document.createElement("div");list.className="admin-so-question-list";
   const questions=Array.isArray(quiz.questions)?quiz.questions:[],answers=Array.isArray(data.answers)?data.answers:[],correct=Array.isArray(key.answers)?key.answers:[];
-  if(!questions.length){addLine("Answer sheet","Question bank unavailable.");return;}
+  if(!questions.length){const empty=document.createElement("div");empty.className="admin-so-empty";empty.textContent="Question bank unavailable. Check that this quiz and its answer key are still available.";list.append(empty);panel.append(list);return;}
   questions.forEach((q,i)=>{
-   const block=document.createElement("section");block.style.cssText="padding:12px 0;border-top:1px solid #dce5f1";
-   const title=document.createElement("b");title.textContent=(i+1)+". "+(q.text||"Question");block.append(title);
+   const card=document.createElement("section");card.className="admin-so-question";
+   const title=document.createElement("h4");title.className="admin-so-question-title";
+   const number=document.createElement("span");number.className="admin-so-qno";number.textContent=String(i+1).padStart(2,"0");
+   const text=document.createElement("span");text.textContent=q.text||"Question";
+   title.append(number,text);card.append(title);
    const selected=Number.isInteger(answers[i])?answers[i]:-1,answerIndex=Number.isInteger(correct[i])?correct[i]:-1;
-   const studentAnswer=document.createElement("p");studentAnswer.style.margin="7px 0";studentAnswer.textContent="Student answer: "+(selected>=0?(q.options?.[selected]||"Option "+(selected+1)):"Not answered");block.append(studentAnswer);
-   const correctAnswer=document.createElement("p");correctAnswer.style.margin="7px 0";correctAnswer.textContent="Correct answer: "+(answerIndex>=0?(q.options?.[answerIndex]||"Option "+(answerIndex+1)):"Answer key unavailable");block.append(correctAnswer);
-   const state=document.createElement("span");state.className="o-badge";state.textContent=selected<0?"Unanswered":selected===answerIndex?"Correct":"Incorrect";block.append(state);panel.append(block);
+   const options=document.createElement("div");options.className="admin-so-options";
+   (Array.isArray(q.options)?q.options:[]).forEach((option,j)=>{
+    const item=document.createElement("div");item.className="admin-so-option"+(j===selected?" is-selected":"")+(j===answerIndex?" is-correct":"");
+    const keyLabel=document.createElement("span");keyLabel.className="admin-so-option-key";keyLabel.textContent=String.fromCharCode(65+j);
+    const value=document.createElement("span");value.textContent=String(option);
+    item.append(keyLabel,value);options.append(item);
+   });
+   card.append(options);
+   const foot=document.createElement("div");foot.className="admin-so-question-foot";
+   const studentTag=document.createElement("span");studentTag.className="admin-so-tag selected";studentTag.textContent=selected>=0?"Student selected: "+String.fromCharCode(65+selected):"Student did not answer";
+   const correctTag=document.createElement("span");correctTag.className="admin-so-tag correct";correctTag.textContent=answerIndex>=0?"Answer key: "+String.fromCharCode(65+answerIndex):"Answer key unavailable";
+   foot.append(studentTag,correctTag);card.append(foot);list.append(card);
   });
+  panel.append(list);
  }catch(e){panel.textContent="Could not load full submission details: "+(e.code||e.message||"Unknown error");}
 }
 async function gradeSubmission(attemptId,data,button){
