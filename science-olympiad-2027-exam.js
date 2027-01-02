@@ -21,6 +21,25 @@ function installExamGuards(){
 }
 (async()=>{
  try{
+  // Before the official start time, show only a local countdown.
+  // Avoid all Firebase reads until the exam window opens.
+  if(Date.now()<START){
+   $("title").textContent="QCO Science Olympiad 2027";
+   $("intro").textContent="প্রশ্নপত্র রাত ৮:০০টায় প্রকাশিত হবে।";
+   const countdown=document.createElement("div");
+   countdown.className="so-exam-timer";
+   countdown.style.marginTop="20px";
+   $("exam").replaceChildren(countdown);
+   function updateCountdown(){
+    const left=Math.max(0,START-Date.now());
+    const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+    countdown.textContent=left===0?"পরীক্ষা শুরু হচ্ছে…":"প্রশ্নপত্র প্রকাশ হতে বাকি: "+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    if(left===0){clearInterval(countdownTimer);location.reload();}
+   }
+   updateCountdown();
+   const countdownTimer=setInterval(updateCountdown,1000);
+   return;
+  }
   const [u1,u2]=await Promise.all([wait(a1),wait(a2)]);
   let auth=null,user=null,db=null,participant=null;
   if(params.get("guest")==="1"){
