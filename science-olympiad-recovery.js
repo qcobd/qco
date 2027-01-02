@@ -38,7 +38,7 @@ form.addEventListener("submit",async e=>{
   await sendSignInLinkToEmail(auth,email,actionCodeSettings);
   localStorage.setItem(recoveryKey,email);
   show("Verification link sent. Open the email on this same device and browser to restore your dashboard.");
- }catch(error){console.error(error);show(error.message||"Could not send verification link. Please try again.",true);}
+ }catch(error){console.error(error);const code=error?.code||"";if(code==="auth/quota-exceeded"){show("Firebase-এর দৈনিক ইমেইল পাঠানোর সীমা শেষ হয়েছে। এখন আর verification link পাঠানো যাবে না। অনুগ্রহ করে বারবার চেষ্টা না করে QCO Support Team-এর সঙ্গে যোগাযোগ করুন।",true);}else if(code==="auth/too-many-requests"){show("অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন অথবা QCO Support Team-এর সঙ্গে যোগাযোগ করুন।",true);}else{show(error.message||"Could not send verification link. Please try again.",true);}}
  finally{button.disabled=false;button.textContent="Send verification link";}
 });
 if(isSignInWithEmailLink(auth,location.href))finishRecovery();
