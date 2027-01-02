@@ -85,6 +85,8 @@ function installExamGuards(){
   const progress=document.createElement("div");progress.className="so-progress";const bar=document.createElement("span");progress.append(bar);
   const count=document.createElement("p");count.className="so-muted";const legend=document.createElement("h2");legend.className="so-question-text";
   const options=document.createElement("div"),controls=document.createElement("div");controls.className="so-controls";
+  const review=document.createElement("label");review.className="so-review-toggle";const reviewBox=document.createElement("input");reviewBox.type="checkbox";review.append(reviewBox,document.createTextNode("পরে আবার দেখব"));
+  const nav=document.createElement("nav");nav.className="so-question-nav";nav.setAttribute("aria-label","প্রশ্ন নেভিগেশন");
   const back=document.createElement("button");back.type="button";back.className="so-secondary";back.textContent="পেছনে";
   const next=document.createElement("button");next.type="button";next.className="so-submit";next.textContent="পরের প্রশ্ন";
   const submit=document.createElement("button");submit.type="submit";submit.className="so-submit";submit.textContent="পরীক্ষা জমা দিন";
