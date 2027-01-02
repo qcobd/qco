@@ -49,7 +49,7 @@ function installExamGuards(){
   if(!quizId)throw new Error("Invalid examination link.");
   const registrationId=String(participant.registrationNumber||participant.studentId||participant.registrationId||"").trim().toUpperCase();
   const earlyAccess=registrationId==="QCO-SO27-314";
-  if(Date.now()<START&&!earlyAccess){$("title").textContent="QCO Science Olympiad 2027";$("intro").textContent="আপনার নিবন্ধিত ক্যাটাগরির পরীক্ষা নির্ধারিত সময়ে চালু হবে।";msg("পরীক্ষা ২ জানুয়ারি ২০২৭ রাত ৮:০০টায় শুরু হবে। অনুগ্রহ করে নির্ধারিত সময়ে এই পেজে প্রবেশ করুন।");return;}
+  if(Date.now()<START&&!earlyAccess){$("title").textContent="QCO Science Olympiad 2027";$("intro").textContent="আপনার নিবন্ধিত ক্যাটাগরির পরীক্ষা নির্ধারিত সময়ে চালু হবে।";msg("পরীক্ষা রাত ৮:০০টায় শুরু হবে। ৮টা বাজলেই প্রশ্নপত্র স্বয়ংক্রিয়ভাবে লোড হবে—এই পেজ খোলা রাখুন।");setTimeout(()=>location.reload(),Math.max(1000,START-Date.now()+1000));return;}
   if(Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("পরীক্ষার সময় শেষ হয়েছে। নতুন করে পরীক্ষা শুরু করা যাবে না।",true);return;}
   const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
   const quiz=snap.data();if(quiz.category!==participant.category)throw new Error("This question paper does not match your registered category.");
