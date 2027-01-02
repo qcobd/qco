@@ -72,6 +72,34 @@ body{margin:0;background:#f4f7fb;color:var(--ink);font-family:Inter,ui-sans-seri
 .so-opt input{margin-top:5px}
 @media(max-width:620px){.so-page{width:calc(100% - 20px);margin:16px auto 34px}.so-topline{margin-bottom:12px}.so-shell{border-radius:19px}.so-hero{padding:27px 20px}.so-hero-meta{gap:7px;margin-top:22px}.so-hero-meta span{font-size:10px;padding:8px 9px}.so-content{padding:13px}.so-count-area{padding:20px 11px}.so-countdown{gap:7px}.so-time{padding:17px 3px 13px;border-radius:11px}.so-time small{font-size:9px;letter-spacing:1.1px}.so-info-grid{gap:9px}.so-info-card{padding:14px 12px}.so-info-value{font-size:14px}.so-info-note{font-size:11px}.so-instructions{padding:16px 14px}.so-steps{grid-template-columns:1fr;gap:11px}.so-step{font-size:12px}.so-breadcrumb{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.so-time{animation:soRise .45s both}.so-time:nth-child(2){animation-delay:.07s}.so-time:nth-child(3){animation-delay:.14s}@keyframes soRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Clear, accessible question-paper presentation */
+.so-exam-card{max-width:860px;margin:26px auto 0;color:#142b49;font-family:"Noto Sans Bengali","Hind Siliguri",Inter,system-ui,sans-serif}
+.so-exam-card .so-exam-timer,.so-exam-timer{position:sticky;top:10px;z-index:5;display:block;width:max-content;max-width:100%;margin:0 auto 16px;padding:11px 20px;border:1px solid #c9d9ee;border-radius:12px;background:#f4f8ff;color:#123d72;font-size:16px;font-weight:850;letter-spacing:.3px;box-shadow:0 5px 18px #12345a12}
+.so-q.so-one-question{min-height:0;margin:0;padding:clamp(20px,4vw,34px);border:1px solid #d7e1ee;border-radius:20px;background:#fff;box-shadow:0 12px 34px #102b4d0b}
+.so-q .so-progress{height:9px;margin-bottom:18px;background:#e8eef6}
+.so-q .so-progress span{border-radius:9px;background:linear-gradient(90deg,#174c96,#3285d7)}
+.so-q .so-muted{margin:0 0 12px;color:#526984;font-size:14px;font-weight:750}
+.so-q .so-question-text{margin:0 0 22px;color:#102b4c;font-size:clamp(19px,2.5vw,23px);font-weight:750;line-height:1.85;letter-spacing:0}
+.so-q .so-opt{display:flex;align-items:flex-start;gap:13px;margin:10px 0;padding:15px 16px;border:1.5px solid #dce5f0;border-radius:12px;background:#fff;color:#243b59;font-size:clamp(15px,2vw,17px);font-weight:550;line-height:1.75;transition:border-color .15s,background .15s}
+.so-q .so-opt:hover{border-color:#8eafd5;background:#f8fbff}
+.so-q .so-opt:has(input:checked){border-color:#1c5ca5;background:#eef5ff;color:#123d72;box-shadow:inset 0 0 0 1px #1c5ca5}
+.so-q .so-opt input{flex:0 0 18px;width:18px;height:18px;margin:5px 0 0;accent-color:#174c96}
+.so-q .so-controls{align-items:center;margin-top:25px;padding-top:18px;border-top:1px solid #e8edf4}
+.so-q .so-controls button{min-height:46px;padding:12px 22px;font-size:14px}
+.so-q .so-secondary{border:1px solid #cbd7e5;background:#fff;color:#24415f}
+.so-q .so-submit{background:#174c96;color:#fff;box-shadow:0 5px 13px #174c9626}
+.so-q button:focus-visible,.so-q input:focus-visible{outline:3px solid #78b7f5;outline-offset:3px}
+@media(max-width:620px){
+ .so-exam-card{margin-top:16px}
+ .so-exam-timer{top:6px;font-size:15px;padding:10px 16px}
+ .so-q.so-one-question{padding:17px 14px;border-radius:15px}
+ .so-q .so-question-text{font-size:19px;line-height:1.8}
+ .so-q .so-opt{padding:13px 12px;gap:10px;font-size:15px;line-height:1.75}
+ .so-q .so-controls{gap:8px}
+ .so-q .so-controls button{flex:1 1 auto;padding:12px 14px}
+}
+
 </style>
 </head>
 <body>
