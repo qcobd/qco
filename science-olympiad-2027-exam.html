@@ -4,36 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071a36">
-<title>QCO Science Olympiad 2027 | Examination</title>
+<meta name="description" content="QCO Science Olympiad 2027 official online examination portal.">
+<title>QCO Science Olympiad 2027 | Official Examination Portal</title>
 <link rel="stylesheet" href="portal.css?v=so27-exam3">
 <link rel="stylesheet" href="olympiad-dashboard.css?v=2">
 <style>
-:root{color-scheme:light;--navy:#071a36;--blue:#1456a0;--ink:#10213d;--muted:#6b7b94}
+:root{color-scheme:light;--navy:#081b38;--blue:#1758a6;--ink:#152844;--muted:#718198;--line:#e4eaf2}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.portal-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e4eaf3;box-shadow:0 5px 24px rgba(12,34,68,.05);position:relative;z-index:2}
-.portal-brand b{background:linear-gradient(145deg,#123b70,#071a36);box-shadow:0 7px 18px #0b2c5a25}
-.so-exam-wrap{width:min(100% - 32px,980px);margin:34px auto 60px}
-.so-exam-card{position:relative;overflow:hidden;background:#fff;border:1px solid #e2e9f3;border-radius:26px;padding:clamp(22px,5vw,54px);box-shadow:0 24px 70px rgba(15,42,82,.09)}
-.so-exam-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#0d3c78,#2c7be5,#69b8ff)}
-.so-hero{position:relative;border-radius:21px;padding:clamp(24px,5vw,48px);background:radial-gradient(circle at 88% 12%,#397edb55,transparent 34%),linear-gradient(135deg,#071a36 0%,#0c2e5e 58%,#164d8e 100%);color:white;overflow:hidden}
-.so-hero:after{content:"Q";position:absolute;right:22px;bottom:-95px;font-size:260px;line-height:1;font-weight:900;color:#ffffff0a;pointer-events:none}
-.so-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9d8ff;font-size:11px;letter-spacing:2px;font-weight:850;text-transform:uppercase}
-.so-live-dot{width:8px;height:8px;border-radius:50%;background:#69e5b1;box-shadow:0 0 0 5px #69e5b122}
-#title{position:relative;z-index:1;font-size:clamp(29px,5vw,48px);line-height:1.16;letter-spacing:-1.5px;margin:22px 0 12px;color:#fff;font-weight:850}
-#intro{position:relative;z-index:1;color:#d5e5fb;font-size:clamp(14px,2vw,17px);line-height:1.8;margin:0;max-width:640px}
-.so-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:1}
-.so-meta span{border:1px solid #ffffff2b;background:#ffffff12;border-radius:999px;padding:9px 13px;color:#e8f2ff;font-size:12px;font-weight:650}
-.so-count-area{margin:26px 0 0;padding:clamp(20px,4vw,34px);border:1px solid #e4ebf5;border-radius:20px;background:linear-gradient(180deg,#fbfdff,#f6f9fe)}
-.so-count-label{text-align:center;color:#526783;font-size:12px;font-weight:850;letter-spacing:1.6px;text-transform:uppercase}
-#status{margin-top:16px;text-align:center;color:#17365f;font-weight:750}
-.so-countdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:600px;margin:0 auto}
-.so-time{background:#fff;border:1px solid #e2eaf5;border-radius:15px;padding:17px 8px 14px;text-align:center;box-shadow:0 8px 24px #0e37600a}
-.so-time strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(30px,6vw,48px);line-height:1.1;letter-spacing:-1.5px;color:#0d3263}
-.so-time small{display:block;margin-top:7px;font-size:10px;letter-spacing:1.5px;font-weight:850;color:#7b8ba2}
-.so-release{margin:20px auto 0;display:flex;align-items:center;justify-content:center;gap:9px;color:#47617f;font-size:13px;text-align:center}
-.so-release b{color:#123d77}
-.so-footnote{margin:22px 0 0;text-align:center;color:#8290a4;font-size:12px;line-height:1.7}
+body{margin:0;background:#f4f7fb;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.portal-header{position:relative;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px #102b4d08}
+.portal-brand b{background:linear-gradient(145deg,#174b88,#071b39);box-shadow:0 5px 14px #0a2b5628}
+.so-page{width:min(100% - 36px,1040px);margin:30px auto 56px}
+.so-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 2px 18px}
+.so-breadcrumb{font-size:12px;color:#7b899d;font-weight:650;letter-spacing:.2px}
+.so-state{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #dce8f7;border-radius:999px;background:#f7faff;color:#17477e;font-size:11px;font-weight:850;letter-spacing:1px}
+.so-state i{width:7px;height:7px;border-radius:50%;background:#e3a52b;box-shadow:0 0 0 4px #e3a52b20}
+.so-shell{background:#fff;border:1px solid #e5ebf3;border-radius:24px;overflow:hidden;box-shadow:0 18px 55px #102b4d0c}
+.so-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,5.2vw,58px);background:linear-gradient(115deg,#071a36 0%,#0b2c58 54%,#12477f 100%);color:#fff}
+.so-hero:before{content:"";position:absolute;z-index:-1;width:390px;height:390px;right:-105px;top:-230px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05}
+.so-hero:after{content:"QCO";position:absolute;z-index:-1;right:24px;bottom:-40px;font-size:clamp(72px,14vw,150px);font-weight:950;letter-spacing:-9px;color:#ffffff08;line-height:1}
+.so-kicker{display:flex;align-items:center;gap:10px;color:#b9d7f7;font-size:11px;letter-spacing:2px;font-weight:850;text-transform:uppercase}
+.so-kicker:before{content:"";width:24px;height:2px;background:#7db8ff}
+#title{margin:22px 0 12px;max-width:720px;color:#fff;font-size:clamp(30px,5.4vw,51px);line-height:1.13;letter-spacing:-1.8px;font-weight:850}
+#intro{margin:0;max-width:650px;color:#d5e4f7;font-size:clamp(15px,2vw,18px);line-height:1.85}
+.so-hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px}
+.so-hero-meta span{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #ffffff25;border-radius:9px;background:#ffffff0d;color:#edf5ff;font-size:12px;font-weight:650}
+.so-hero-meta b{color:#fff}
+.so-content{padding:clamp(18px,4vw,38px)}
+.so-count-area{padding:clamp(20px,4vw,34px);border:1px solid #dfe8f3;border-radius:18px;background:linear-gradient(180deg,#fbfdff,#f5f8fc)}
+.so-count-head{text-align:center}
+.so-count-label{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#71829a;font-weight:850}
+.so-count-caption{margin:8px 0 0;color:#334c6c;font-size:15px;font-weight:700}
+#status{margin-top:22px;text-align:center;color:#17365f;font-weight:750}
+.so-countdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:650px;margin:0 auto}
+.so-time{position:relative;background:#fff;border:1px solid #e2eaf4;border-radius:14px;padding:20px 8px 15px;text-align:center;box-shadow:0 5px 18px #12345a08}
+.so-time strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-2px;color:#0c2e5d;font-weight:850}
+.so-time small{display:block;margin-top:9px;font-size:10px;letter-spacing:1.8px;font-weight:850;color:#8290a4}
+.so-release{display:flex;justify-content:center;align-items:center;gap:8px;margin:20px auto 0;text-align:center;color:#657791;font-size:12px}
+.so-release b{color:#174b88}
+.so-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.so-info-card{padding:19px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.so-info-label{font-size:10px;letter-spacing:1.4px;color:#8491a4;font-weight:850;text-transform:uppercase}
+.so-info-value{margin-top:7px;color:#19395f;font-size:16px;font-weight:800}
+.so-info-note{margin-top:5px;color:#78879b;font-size:12px;line-height:1.6}
+.so-instructions{margin-top:22px;padding:20px 21px;border:1px solid #e7edf5;border-radius:15px;background:#fff}
+.so-instructions h2{margin:0 0 15px;color:#183657;font-size:15px;letter-spacing:-.2px}
+.so-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.so-step{display:flex;gap:10px;align-items:flex-start;color:#65758b;font-size:12px;line-height:1.65}
+.so-step em{flex:0 0 25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#edf4fc;color:#174b88;font-style:normal;font-size:11px;font-weight:850}
+.so-step b{display:block;color:#294463;font-size:12px;margin-bottom:2px}
+.so-footnote{padding:18px 10px 0;margin:0;text-align:center;color:#9aa5b5;font-size:11px;letter-spacing:.2px}
 .so-exam-card .eyebrow{display:none}
 .so-q{border:1px solid #e3e9f2;border-radius:14px;padding:18px;margin:16px 0}
 .so-opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e3e9f2;border-radius:10px;margin:8px 0;cursor:pointer}
@@ -50,8 +70,8 @@ body{margin:0;background:#f3f6fb;color:var(--ink);font-family:Inter,ui-sans-seri
 .so-secondary{border:1px solid #ccd5e3;background:#fff;color:#18345d;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}
 .so-controls button:disabled{opacity:.4;cursor:not-allowed}
 .so-opt input{margin-top:5px}
-@media(max-width:560px){.so-exam-wrap{width:calc(100% - 20px);margin:18px auto 36px}.so-exam-card{padding:12px;border-radius:20px}.so-hero{border-radius:16px;padding:25px 20px}.so-time{padding:15px 4px 12px}.so-time small{font-size:9px}.so-count-area{padding:19px 12px;border-radius:16px}.so-meta span{font-size:11px}.portal-header{padding-left:12px;padding-right:12px}}
-@media(prefers-reduced-motion:no-preference){.so-time{animation:rise .55s both}.so-time:nth-child(2){animation-delay:.08s}.so-time:nth-child(3){animation-delay:.16s}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:620px){.so-page{width:calc(100% - 20px);margin:16px auto 34px}.so-topline{margin-bottom:12px}.so-shell{border-radius:19px}.so-hero{padding:27px 20px}.so-hero-meta{gap:7px;margin-top:22px}.so-hero-meta span{font-size:10px;padding:8px 9px}.so-content{padding:13px}.so-count-area{padding:20px 11px}.so-countdown{gap:7px}.so-time{padding:17px 3px 13px;border-radius:11px}.so-time small{font-size:9px;letter-spacing:1.1px}.so-info-grid{gap:9px}.so-info-card{padding:14px 12px}.so-info-value{font-size:14px}.so-info-note{font-size:11px}.so-instructions{padding:16px 14px}.so-steps{grid-template-columns:1fr;gap:11px}.so-step{font-size:12px}.so-breadcrumb{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){.so-time{animation:soRise .45s both}.so-time:nth-child(2){animation-delay:.07s}.so-time:nth-child(3){animation-delay:.14s}@keyframes soRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 </head>
 <body>
@@ -59,31 +79,46 @@ body{margin:0;background:#f3f6fb;color:var(--ink);font-family:Inter,ui-sans-seri
 <a class="portal-brand" href="student.html?olympiadAuth=2027"><b>Q</b><span>QCO<small>SCIENCE OLYMPIAD 2027</small></span></a>
 <a class="back-link" href="student.html?olympiadAuth=2027">Student Dashboard</a>
 </header>
-<main class="so-exam-wrap">
-<section class="so-exam-card">
+<main class="so-page">
+<div class="so-topline"><span class="so-breadcrumb">QCO / SCIENCE OLYMPIAD / EXAMINATION</span><span class="so-state" id="examState"><i></i> SCHEDULED</span></div>
+<section class="so-shell">
 <div class="so-hero">
-<div class="so-kicker"><span class="so-live-dot"></span> Official online examination</div>
+<div class="so-kicker">Official online examination</div>
 <h1 id="title">QCO Science Olympiad 2027</h1>
 <p id="intro">প্রশ্নপত্র রাত ৮:০০টায় প্রকাশিত হবে।</p>
-<div class="so-meta"><span>02 January 2027</span><span>8:00 PM – 9:00 PM</span><span>Bangladesh Time (UTC+6)</span></div>
+<div class="so-hero-meta"><span>◷ <b>02 January 2027</b></span><span>◴ <b>8:00 PM – 9:00 PM</b></span><span>UTC+6 · Bangladesh</span></div>
 </div>
+<div class="so-content">
 <section class="so-count-area" id="countArea">
-<div class="so-count-label">প্রশ্নপত্র প্রকাশ হতে বাকি</div>
+<div class="so-count-head"><div class="so-count-label">Examination countdown</div><p class="so-count-caption">প্রশ্নপত্র প্রকাশ হতে বাকি</p></div>
 <div id="status" role="status" aria-live="polite"></div>
-<div class="so-release">নির্ধারিত সময় <b>রাত ৮:০০টা</b> · পেজ খোলা রাখুন</div>
+<div class="so-release">প্রশ্নপত্র নির্ধারিত সময়েই প্রকাশিত হবে · <b>রাত ৮:০০টা</b></div>
+</section>
+<div class="so-info-grid" id="infoGrid">
+<div class="so-info-card"><div class="so-info-label">Examination duration</div><div class="so-info-value">60 Minutes</div><div class="so-info-note">পরীক্ষার নির্ধারিত সময় এক ঘণ্টা।</div></div>
+<div class="so-info-card"><div class="so-info-label">Question paper access</div><div class="so-info-value">At 8:00 PM</div><div class="so-info-note">নির্ধারিত সময়ে প্রশ্নপত্র স্বয়ংক্রিয়ভাবে লোড হবে।</div></div>
+</div>
+<section class="so-instructions" id="instructions">
+<h2>পরীক্ষার্থীদের জন্য নির্দেশনা</h2>
+<div class="so-steps">
+<div class="so-step"><em>01</em><span><b>পেজ খোলা রাখুন</b>পরীক্ষা শুরুর আগে এই পেজটি খোলা রাখুন এবং ইন্টারনেট সংযোগ চালু রাখুন।</span></div>
+<div class="so-step"><em>02</em><span><b>প্রশ্নপত্রের অপেক্ষা করুন</b>রাত ৮টায় প্রশ্নপত্র স্বয়ংক্রিয়ভাবে লোড হবে।</span></div>
+<div class="so-step"><em>03</em><span><b>সময় মেনে পরীক্ষা দিন</b>প্রশ্নের উত্তর দিন এবং নির্ধারিত সময়ের মধ্যে পরীক্ষা সম্পন্ন করুন।</span></div>
+</div>
 </section>
 <div id="exam"></div>
-<p class="so-footnote" id="footnote">Quiz Competition Organization · QCO Science Olympiad 2027</p>
+<p class="so-footnote" id="footnote">QUIZ COMPETITION ORGANIZATION · QCO SCIENCE OLYMPIAD 2027</p>
+</div>
 </section>
 </main>
 <script>
 (function(){
  const start=new Date("2027-01-02T20:00:00+06:00").getTime();
- const title=document.getElementById("title"),intro=document.getElementById("intro"),status=document.getElementById("status"),exam=document.getElementById("exam"),countArea=document.getElementById("countArea"),footnote=document.getElementById("footnote");
+ const title=document.getElementById("title"),intro=document.getElementById("intro"),status=document.getElementById("status"),exam=document.getElementById("exam"),countArea=document.getElementById("countArea"),footnote=document.getElementById("footnote"),state=document.getElementById("examState"),info=document.getElementById("infoGrid"),instructions=document.getElementById("instructions");
  let loaded=false,timer=null;
  function loadExam(){
   if(loaded)return;loaded=true;if(timer)clearInterval(timer);
-  countArea.hidden=true;footnote.hidden=true;
+  countArea.hidden=true;footnote.hidden=true;info.hidden=true;instructions.hidden=true;state.innerHTML='<i style="background:#28a879;box-shadow:0 0 0 4px #28a87920"></i> LIVE';
   intro.textContent="পরীক্ষা শুরু হয়েছে। আপনার প্রশ্নপত্র লোড হচ্ছে…";
   const script=document.createElement("script");script.type="module";script.src="science-olympiad-2027-exam.js?v=8";document.body.appendChild(script);
  }
