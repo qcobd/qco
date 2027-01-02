@@ -170,6 +170,20 @@ service cloud.firestore {
    allow read: if isAdmin();
    allow update, delete: if isAdmin();
   }
+  // One-time self-reported entry for the public Quick Exam Portal.
+  match /olympiadGuestExams/{uid}{
+   allow create: if isAnonymous() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['uid','fullName','email','institution','category','studentClass','createdAt','source'])
+    && request.resource.data.uid == uid
+    && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2 && request.resource.data.fullName.size() <= 100
+    && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160
+    && request.resource.data.institution is string && request.resource.data.institution.size() >= 2 && request.resource.data.institution.size() <= 150
+    && request.resource.data.category in ['School Level','College Level','University Level']
+    && request.resource.data.studentClass is string && request.resource.data.studentClass.size() <= 40
+    && request.resource.data.source == 'quick-exam-portal';
+   allow get: if isAnonymous() && request.auth.uid == uid;
+   allow list, update, delete: if false;
+  }
   match /{document=**}{allow read,write: if false;}
  }
 }
