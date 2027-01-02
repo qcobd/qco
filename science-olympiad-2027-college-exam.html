@@ -37,6 +37,7 @@ button{width:100%;border:0;border-radius:11px;padding:15px;background:#174c96;co
 <label class="field"><span>ইমেইল ঠিকানা *</span><input name="email" type="email" required maxlength="160" autocomplete="email" placeholder="name@example.com"></label>
 <div class="note"><strong>নির্বাচিত ক্যাটাগরি:</strong> College Category Exam</div>
 <label class="field"><span>শ্রেণি / বর্ষ (ঐচ্ছিক)</span><input name="studentClass" maxlength="40" placeholder="যেমন: Class 8 / 1st Year"></label>
+<p id="entryAvailability" class="countdown-message">প্রবেশ বোতাম রাত ৮:০০টায় সক্রিয় হবে। তার আগে তথ্য জমা দিয়ে পরীক্ষায় প্রবেশ করা যাবে না।</p>
 <button id="startButton" type="submit" disabled>তথ্য জমা দিয়ে পরীক্ষায় প্রবেশ</button>
 <div id="message" role="status"></div>
 </form>
@@ -55,11 +56,14 @@ button{width:100%;border:0;border-radius:11px;padding:15px;background:#174c96;co
    box.innerHTML='<div class="countdown-unit" style="grid-column:1/-1"><strong>LIVE</strong><small>EXAM ACCESS OPEN</small></div>';
    note.textContent="পরীক্ষায় প্রবেশ এখন চালু। তথ্য পূরণ করে এগিয়ে যাও।";
    button.disabled=false;
+   button.textContent="তথ্য জমা দিয়ে পরীক্ষায় প্রবেশ";
+   const availability=document.getElementById("entryAvailability");if(availability)availability.textContent="পরীক্ষায় প্রবেশ চালু হয়েছে। তথ্য পূরণ করে এগিয়ে যাও।";
    return;
   }
   const values=[[Math.floor(left/86400000),"DAYS"],[Math.floor(left%86400000/3600000),"HOURS"],[Math.floor(left%3600000/60000),"MINUTES"],[Math.floor(left%60000/1000),"SECONDS"]];
   box.innerHTML=values.map(([v,l])=>'<div class="countdown-unit"><strong>'+String(v).padStart(2,"0")+'</strong><small>'+l+'</small></div>').join("");
   button.disabled=true;
+  button.textContent="রাত ৮:০০টায় প্রবেশ চালু হবে";
  }
  tick();
  const timer=setInterval(()=>{tick();if(Date.now()>=start)clearInterval(timer)},1000);
