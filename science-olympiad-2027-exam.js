@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),params=new URLSearchParams(location.sear
 const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig),named=getApps().find(a=>a.name==="QCOScienceOlympiad2027")||initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
 const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:30:00+06:00");
 function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
-function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
+function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";$("intro").textContent=s;}
 
 function showIntegrityNotice(message){
  let box=document.getElementById("qco-integrity-notice");
