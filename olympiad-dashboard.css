@@ -58,3 +58,71 @@ body.olympiad-mode .o-message.success{color:#23845f}
 
 @media print{body.olympiad-mode{background:#fff}body.olympiad-mode .portal-header,body.olympiad-mode .o-actions,body.olympiad-mode #olympiadProfileForm button{display:none!important}body.olympiad-mode .dashboard{width:100%;padding:0}body.olympiad-mode .o-card,body.olympiad-mode .olympiad-hero{break-inside:avoid;box-shadow:none}body.olympiad-mode .olympiad-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 \n/* Premium Science Olympiad participant navigation */\nbody.olympiad-mode .portal-header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}\nbody.olympiad-mode .so-top-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;flex-wrap:wrap}\nbody.olympiad-mode .so-top-nav a{padding:9px 13px;border-radius:10px;text-decoration:none;color:#52627a;font-size:12px;font-weight:800;border:1px solid transparent}\nbody.olympiad-mode .so-top-nav a:hover,body.olympiad-mode .so-top-nav a.active{background:#edf4ff;color:#174c96;border-color:#dce9fa}\nbody.olympiad-mode .header-user{font-size:12px;font-weight:800;color:#102b55}\n@media(max-width:680px){body.olympiad-mode .portal-header{justify-content:space-between}body.olympiad-mode .so-top-nav{order:3;flex-basis:100%;justify-content:flex-start}body.olympiad-mode .so-top-nav a{font-size:11px;padding:8px 10px}}\n\nbody.olympiad-mode .participant-identity{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 16px;padding:17px 21px;background:#fff;border:1px solid #dfe8f4;border-radius:16px;box-shadow:0 9px 26px #17365b08}\nbody.olympiad-mode .participant-identity>div{display:grid;gap:4px;min-width:0}\nbody.olympiad-mode .participant-identity small{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#8795a9}\nbody.olympiad-mode .participant-identity strong{font-size:clamp(14px,2.3vw,19px);font-weight:900;color:#102b55;overflow-wrap:anywhere}\n@media(max-width:480px){body.olympiad-mode .participant-identity{align-items:flex-start;flex-direction:column;gap:10px}}\n
+
+/* QCO 2027 premium participant dashboard refinement */
+body.olympiad-mode{background:radial-gradient(ellipse at 12% 0%,#e7f0fc 0,transparent 34%),#f5f7fb;color:#142844}
+body.olympiad-mode .portal-header{min-height:78px;padding-left:max(22px,calc((100% - 1200px)/2));padding-right:max(22px,calc((100% - 1200px)/2));border-bottom:1px solid #e7edf5;background:#ffffffed;backdrop-filter:blur(14px)}
+body.olympiad-mode .portal-brand{flex-shrink:0}
+body.olympiad-mode .portal-brand b{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#1b579b,#071b39);box-shadow:0 7px 18px #102b5525}
+body.olympiad-mode .so-top-nav{gap:6px}
+body.olympiad-mode .so-top-nav a{padding:10px 13px;border-radius:9px;font-size:11px;transition:background .18s,border-color .18s}
+body.olympiad-mode .dashboard{width:min(1180px,calc(100% - 40px));padding:30px 0 76px}
+body.olympiad-mode .participant-identity{border-radius:14px;padding:15px 20px;box-shadow:0 5px 18px #17365b06}
+body.olympiad-mode .participant-identity>div:first-child strong{letter-spacing:.4px}
+body.olympiad-mode .olympiad-hero{border-radius:22px;padding:clamp(28px,5vw,52px);background:linear-gradient(118deg,#071a36 0%,#0b2d5b 54%,#164e8d 100%);box-shadow:0 20px 50px #102b5525}
+body.olympiad-mode .olympiad-hero:before{content:"";position:absolute;width:430px;height:430px;right:-160px;bottom:-330px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 42px #ffffff06,0 0 0 84px #ffffff04}
+body.olympiad-mode .olympiad-hero:after{right:26px;top:auto;bottom:-68px;width:auto;height:auto;border:0;border-radius:0;content:"QCO";font-size:clamp(78px,13vw,142px);line-height:1;font-weight:950;letter-spacing:-8px;color:#ffffff08;box-shadow:none}
+body.olympiad-mode .hero-kicker{letter-spacing:2.1px;font-size:10px}
+body.olympiad-mode .olympiad-hero h1{max-width:700px;font-size:clamp(32px,5vw,52px);letter-spacing:-1.8px}
+body.olympiad-mode .hero-sub{font-size:14px;max-width:630px}
+body.olympiad-mode .reg-pill{padding:10px 14px;border-radius:9px;background:#ffffff12;backdrop-filter:blur(8px)}
+body.olympiad-mode .hero-meta span{border-radius:9px;padding:10px 13px;background:#ffffff0c}
+body.olympiad-mode .olympiad-grid{gap:16px;margin-top:16px}
+body.olympiad-mode .o-card{border:1px solid #e4eaf2;border-radius:17px;padding:23px;box-shadow:0 7px 24px #17365b07;transition:box-shadow .2s,border-color .2s}
+body.olympiad-mode .o-card:hover{border-color:#d5e1f0;box-shadow:0 12px 32px #17365b0d}
+body.olympiad-mode .o-card h2{font-size:19px;letter-spacing:-.35px}
+body.olympiad-mode #scienceOlympiadExamCard{position:relative;overflow:hidden;border-color:#d6e4f5;background:linear-gradient(110deg,#fff,#f8fbff)}
+body.olympiad-mode #scienceOlympiadExamCard:after{content:"";position:absolute;right:-42px;top:-82px;width:190px;height:190px;border:1px solid #e4edf8;border-radius:50%;box-shadow:0 0 0 25px #f5f8fc,0 0 0 50px #fafcff;pointer-events:none}
+body.olympiad-mode #scienceOlympiadExamCard>*{position:relative;z-index:1}
+body.olympiad-mode #scienceOlympiadExamCard .o-actions{margin-top:18px}
+body.olympiad-mode #joinOlympiadExam{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border-radius:10px;background:linear-gradient(110deg,#123d75,#1c5da7);box-shadow:0 8px 18px #174c9628;font-size:12px;text-decoration:none;transition:transform .18s,box-shadow .18s}
+body.olympiad-mode #joinOlympiadExam:hover{transform:translateY(-1px);box-shadow:0 11px 22px #174c9638}
+body.olympiad-mode .countdown{gap:9px}
+body.olympiad-mode .time-unit{border-color:#e2eaf4;border-radius:12px;background:linear-gradient(180deg,#fbfdff,#f1f6fc);padding:15px 5px}
+body.olympiad-mode .time-unit strong{font-size:clamp(24px,3vw,34px);letter-spacing:-1px}
+body.olympiad-mode .time-unit small{font-size:9px;letter-spacing:1.1px;font-weight:850}
+body.olympiad-mode .o-stat{background:#f8faff;border-color:#e8eef6;border-radius:11px}
+body.olympiad-mode .o-stat span{font-size:9px;letter-spacing:.2px}
+body.olympiad-mode .o-stat strong{font-size:15px;line-height:1.4}
+body.olympiad-mode .o-note{background:#f6f9fe;border:1px solid #e1eaf5;border-left:3px solid #3976b9;border-radius:11px;color:#526985}
+body.olympiad-mode .profile-head{padding-bottom:16px;border-bottom:1px solid #edf1f6}
+body.olympiad-mode .profile-avatar{border-radius:16px;background:linear-gradient(145deg,#123e78,#2874bb);box-shadow:0 7px 16px #174c9624}
+body.olympiad-mode .profile-fields{gap:14px}
+body.olympiad-mode .profile-fields label{font-size:10px;letter-spacing:.15px}
+body.olympiad-mode .profile-fields input{border-radius:10px;padding:12px 13px;background:#fbfcfe;transition:border-color .15s,box-shadow .15s}
+body.olympiad-mode .profile-fields input:focus{background:#fff;border-color:#4c83c0;box-shadow:0 0 0 3px #1b5ca610}
+body.olympiad-mode .o-btn{border-radius:9px;padding:12px 16px;transition:transform .15s,background .15s,box-shadow .15s}
+body.olympiad-mode .o-btn:hover{transform:translateY(-1px)}
+body.olympiad-mode .o-btn.secondary{border:1px solid #dce6f2;background:#f6f9fd}
+body.olympiad-mode .o-row{border-color:#e8edf4;border-radius:11px;background:#fff;padding:14px}
+body.olympiad-mode .o-row strong{font-size:12px;line-height:1.5}
+body.olympiad-mode .o-badge{border:1px solid #dce8f7;background:#f1f6fd}
+body.olympiad-mode .o-empty{background:#fafcff;border-color:#dce5f0;border-radius:11px}
+body.olympiad-mode .o-footer{border-top:1px solid #e7edf5;margin-top:26px;padding-top:22px;letter-spacing:.5px}
+@media(max-width:760px){
+ body.olympiad-mode .portal-header{padding:12px 16px}
+ body.olympiad-mode .dashboard{width:calc(100% - 24px);padding-top:18px}
+ body.olympiad-mode .olympiad-hero{padding:27px 21px;border-radius:18px}
+ body.olympiad-mode .olympiad-hero h1{font-size:clamp(30px,8vw,40px)}
+ body.olympiad-mode .o-card{padding:18px}
+ body.olympiad-mode .hero-meta{gap:7px}
+ body.olympiad-mode .hero-meta span{padding:9px 10px}
+}
+@media(max-width:430px){
+ body.olympiad-mode .dashboard{width:calc(100% - 20px)}
+ body.olympiad-mode .participant-identity{padding:13px 15px}
+ body.olympiad-mode .olympiad-hero{padding:24px 17px}
+ body.olympiad-mode .o-card{padding:15px}
+ body.olympiad-mode .countdown{gap:5px}
+ body.olympiad-mode .time-unit strong{font-size:22px}
+}
