@@ -21,7 +21,7 @@ onAuthStateChanged(auth,async user=>{
    try{
     for(const quiz of Object.values(OLYMPIAD_QUIZZES)){
      const publicRef=doc(db,"quizzes",quiz.id),keyRef=doc(db,"quizKeys",quiz.id),existing=await getDoc(publicRef);
-     if(existing.exists())throw new Error("Question bank already exists: "+quiz.category+". No existing bank was overwritten.");
+     if(existing.exists()){console.info("Keeping existing question bank:",quiz.category);continue;}
      const questions=quiz.questions.map(([text,options])=>({text,options})),answers=quiz.questions.map(([, ,correct])=>correct);
      await setDoc(publicRef,{title:quiz.title,description:"১০টি বিশ্লেষণধর্মী বহুনির্বাচনী প্রশ্ন। সময়: ৬০ মিনিট।",category:quiz.category,durationMinutes:60,questionCount:questions.length,totalMarks:questions.length,questions,published:true,examStart:"2027-01-02T20:00:00+06:00",examEnd:"2027-01-02T21:00:00+06:00",createdAt:serverTimestamp(),createdBy:user.uid});
      await setDoc(keyRef,{quizId:quiz.id,answers,marks:answers.map(()=>1),totalMarks:answers.length,createdAt:serverTimestamp()});
