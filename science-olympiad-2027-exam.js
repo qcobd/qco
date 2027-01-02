@@ -22,12 +22,12 @@ function installExamGuards(){
 (async()=>{
  try{
   const [u1,u2]=await Promise.all([wait(a1),wait(a2)]),auth=u2?.isAnonymous?a2:(u1?.isAnonymous?a1:a2),user=auth.currentUser||(await signInAnonymously(auth)).user,db=getFirestore(auth.app,"(default)");
-  const profile=await getDoc(doc(db,"users",user.uid));if(!profile.exists()||profile.data().accountType!=="science-olympiad-2027")throw new Error("Science Olympiad registration not found in this browser session. Open your Student Dashboard first.");
+  let participant;if(params.get("guest")==="1"){const guestSnap=await getDoc(doc(db,"olympiadGuestExams",user.uid));if(!guestSnap.exists())throw new Error("Exam entry not found. Please open the Quick Exam Portal and submit your details first.");participant=guestSnap.data();}else{const profile=await getDoc(doc(db,"users",user.uid));if(!profile.exists()||profile.data().accountType!=="science-olympiad-2027")throw new Error("Science Olympiad registration not found in this browser session. Open your Student Dashboard first.");participant=profile.data();}
   if(!quizId)throw new Error("Invalid examination link.");
   if(Date.now()<START){$("title").textContent="QCO Science Olympiad 2027";$("intro").textContent="আপনার নিবন্ধিত ক্যাটাগরির পরীক্ষা নির্ধারিত সময়ে চালু হবে।";msg("পরীক্ষা ২ জানুয়ারি ২০২৭ রাত ৮:০০টায় শুরু হবে। অনুগ্রহ করে নির্ধারিত সময়ে এই পেজে প্রবেশ করুন।");return;}
   if(Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("পরীক্ষার সময় শেষ হয়েছে। নতুন করে পরীক্ষা শুরু করা যাবে না।",true);return;}
   const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
-  const quiz=snap.data();if(quiz.category!==profile.data().category)throw new Error("This question paper does not match your registered category.");
+  const quiz=snap.data();if(quiz.category!==participant.category)throw new Error("This question paper does not match your registered category.");
   $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৬০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
