@@ -4,7 +4,7 @@ import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from "https://
 import {firebaseConfig} from "./firebase-config.js";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),quizId=params.get("id");
 const base=getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(firebaseConfig),named=getApps().find(a=>a.name==="QCOScienceOlympiad2027")||initializeApp(firebaseConfig,"QCOScienceOlympiad2027");
-const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:00:00+06:00");
+const a1=getAuth(base),a2=getAuth(named),START=Date.parse("2027-01-02T20:00:00+06:00"),END=Date.parse("2027-01-02T21:30:00+06:00");
 function wait(instance){return new Promise(resolve=>{const unsub=onAuthStateChanged(instance,u=>{unsub();resolve(u)});});}
 function msg(s,error=false){$("status").textContent=s;$("status").className=error?"so-error":"";}
 
@@ -78,7 +78,7 @@ function installExamGuards(){
   if(Date.now()<START&&!earlyAccess){$("title").textContent="QCO Science Olympiad 2027";$("intro").textContent="আপনার নিবন্ধিত ক্যাটাগরির পরীক্ষা নির্ধারিত সময়ে চালু হবে।";msg("পরীক্ষা রাত ৮:০০টায় শুরু হবে। ৮টা বাজলেই প্রশ্নপত্র স্বয়ংক্রিয়ভাবে লোড হবে—এই পেজ খোলা রাখুন।");setTimeout(()=>location.reload(),Math.max(1000,START-Date.now()+1000));return;}
   const snap=await getDoc(doc(db,"quizzes",quizId));if(!snap.exists())throw new Error("Question bank is unavailable.");
   const quiz=snap.data();if(quiz.category!==participant.category)throw new Error("This question paper does not match your registered category.");
-  $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ১ ঘণ্টা · প্রতিটি সঠিক উত্তরে ১ নম্বর";
+  $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৩০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
   const integrityEvents=[];
@@ -93,8 +93,8 @@ function installExamGuards(){
    showIntegrityNotice("নকলবিরোধী পর্যবেক্ষণ চালু আছে। ট্যাব ছাড়লে বা কপি করার চেষ্টা করলে সতর্কবার্তা আসবে।");
 
   if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
-  if(!old.exists()&&Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("প্রবেশের সময় শেষ। রাত ৮টা থেকে ৯টার মধ্যে পরীক্ষায় প্রবেশ করতে হতো।",true);return;}
-  const duration=60,order=shuffle(questions.map((_,i)=>i));
+  if(!old.exists()&&Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("প্রবেশের সময় শেষ। রাত ৮টা থেকে ৯:৩০টার মধ্যে পরীক্ষায় প্রবেশ করতে হতো।",true);return;}
+  const duration=30,order=shuffle(questions.map((_,i)=>i));
   const savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
   let started=old.exists()?Number(old.data().startedAt):0;
   if(!old.exists()){started=Date.now();await setDoc(ref,{uid:user.uid,quizId,quizTitle:quiz.title,status:"in_progress",startedAt:started,durationMinutes:duration,questionCount:questions.length,createdAt:serverTimestamp()});}
