@@ -12,7 +12,7 @@ let auth=null,db=null;
 function waitForAuth(instance){return new Promise(resolve=>{const stop=onAuthStateChanged(instance,user=>{stop();resolve(user);});});}
 const $ = id => document.getElementById(id);
 const root = $("dashboardRoot");
-const EXAM_FALLBACK = new Date("2027-01-02T00:00:00+06:00");
+const EXAM_FALLBACK = new Date("2027-01-02T20:00:00+06:00");
 let countdownTimer = null;
 let currentProfile = null;
 let currentUser = null;
