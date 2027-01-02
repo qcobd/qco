@@ -89,7 +89,7 @@ function installExamGuards(){
   const safeLiveWrite=()=>setDoc(liveRef,livePayload(),{merge:true}).catch(err=>console.warn("Live monitoring update unavailable:",err));
   await safeLiveWrite();
   const liveHeartbeat=setInterval(safeLiveWrite,15000);
-  const emergencyPoll=setInterval(async()=>{try{const control=await getDoc(doc(db,"olympiadControl","current"));const notice=control.exists()?control.data().emergencyNotice:"";if(notice){showIntegrityNotice("জরুরি নোটিশ: "+notice);}}catch(err){console.warn("Emergency notice check failed:",err)}},12000);
+  let lastEmergencyNotice="";const emergencyPoll=setInterval(async()=>{try{const control=await getDoc(doc(db,"olympiadControl","current"));const data=control.exists()?control.data():{};const notice=String(data.emergencyNotice||"");const stamp=String(data.noticeUpdatedClientAt||"");if(notice&&stamp!==lastEmergencyNotice){lastEmergencyNotice=stamp;showIntegrityNotice("জরুরি নোটিশ: "+notice);}}catch(err){console.warn("Emergency notice check failed:",err)}},12000);
   const visibilityHandler=()=>{if(document.hidden){tabAwayCount++;recordIntegrity("tab_hidden");safeLiveWrite();showIntegrityNotice("আপনি পরীক্ষার ট্যাব ছেড়েছেন। এই ঘটনাটি নথিভুক্ত হয়েছে। পরীক্ষায় ফিরে আসুন।");}};
   const blurHandler=()=>{windowBlurCount++;recordIntegrity("window_blur");safeLiveWrite();showIntegrityNotice("পরীক্ষার উইন্ডো থেকে ফোকাস সরে গেছে। ঘটনাটি নথিভুক্ত হয়েছে।");};
   const blockedHandler=()=>{copyAttemptCount++;recordIntegrity("copy_attempt");safeLiveWrite();showIntegrityNotice("কপি/কাট বা কনটেক্সট মেনু ব্যবহারের চেষ্টা শনাক্ত হয়েছে।");};
@@ -98,8 +98,8 @@ function installExamGuards(){
   ["copy","cut","contextmenu"].forEach(type=>window.addEventListener(type,blockedHandler,true));
    showIntegrityNotice("নকলবিরোধী পর্যবেক্ষণ চালু আছে। ট্যাব ছাড়লে বা কপি করার চেষ্টা করলে সতর্কবার্তা আসবে।");
 
-  if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
-  if(!old.exists()&&Date.now()>=END){$("title").textContent="QCO Science Olympiad 2027";msg("প্রবেশের সময় শেষ। রাত ৮টা থেকে ৯:৩০টার মধ্যে পরীক্ষায় প্রবেশ করতে হতো।",true);return;}
+  if(old.exists()&&old.data().status!=="in_progress"){await setDoc(liveRef,{status:"submitted",lastSeenAt:Date.now()},{merge:true}).catch(()=>{});clearInterval(liveHeartbeat);clearInterval(emergencyPoll);msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
+  if(!old.exists()&&Date.now()>=END){await setDoc(liveRef,{status:"closed",lastSeenAt:Date.now()},{merge:true}).catch(()=>{});clearInterval(liveHeartbeat);clearInterval(emergencyPoll);$("title").textContent="QCO Science Olympiad 2027";msg("প্রবেশের সময় শেষ। রাত ৮টা থেকে ৯:৩০টার মধ্যে পরীক্ষায় প্রবেশ করতে হতো।",true);return;}
   const duration=30,order=shuffle(questions.map((_,i)=>i));
   const savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
   let started=old.exists()?Number(old.data().startedAt):0;
