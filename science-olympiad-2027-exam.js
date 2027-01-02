@@ -17,7 +17,7 @@ function installExamGuards(){
  const style=document.createElement("style");
  style.textContent="html,body,#exam,#exam *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}#exam input,#exam button{user-select:none!important;-webkit-user-select:none!important}";
  document.head.append(style);
- document.addEventListener("visibilitychange",()=>{if(document.hidden){window.__qcoTabAway=(window.__qcoTabAway||0)+1;msg("সতর্কতা: পরীক্ষার ট্যাব ছেড়ে গেলে তা নথিভুক্ত হতে পারে। আবার পরীক্ষায় ফিরে আসুন।",true);}});
+ // Integrity signals are advisory only; browser events cannot prove cheating.
 }
 (async()=>{
  try{
@@ -75,6 +75,16 @@ function installExamGuards(){
   $("title").textContent=quiz.title;$("intro").textContent="১০টি প্রশ্ন · ৩০ মিনিট · প্রতিটি সঠিক উত্তরে ১ নম্বর";
   const questions=quiz.questions||[];if(!questions.length)throw new Error("Question bank is empty.");
   const ref=doc(db,"submissions",user.uid+"_"+quizId),old=await getDoc(ref);
+  const integrityEvents=[];
+  const recordIntegrity=type=>integrityEvents.push({type,at:Date.now()});
+  let tabAwayCount=0,windowBlurCount=0,copyAttemptCount=0;
+  const visibilityHandler=()=>{if(document.hidden){tabAwayCount++;recordIntegrity("tab_hidden");msg("সতর্কতা: পরীক্ষার ট্যাব ছেড়ে যাওয়ার ঘটনা নথিভুক্ত হয়েছে। আবার পরীক্ষায় ফিরে আসুন।",true);}};
+  const blurHandler=()=>{windowBlurCount++;recordIntegrity("window_blur");};
+  const blockedHandler=()=>{copyAttemptCount++;recordIntegrity("copy_attempt");};
+  document.addEventListener("visibilitychange",visibilityHandler);
+  window.addEventListener("blur",blurHandler);
+  ["copy","cut","contextmenu"].forEach(type=>document.addEventListener(type,blockedHandler,true));
+
   if(old.exists()&&old.data().status!=="in_progress"){msg("আপনার পরীক্ষা ইতোমধ্যে জমা হয়েছে।");return;}
   const duration=30,order=shuffle(questions.map((_,i)=>i));
   const savedKey="qco_so27_"+user.uid+"_"+quizId;let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch{}
@@ -105,7 +115,7 @@ function installExamGuards(){
   next.addEventListener("click",()=>{if(current<questions.length-1){current++;render();}});
   render();installExamGuards();
   const deadline=started+duration*60000;
-  async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now()});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;msg("জমা দেওয়া যায়নি: "+e.message,true);}}
+  async function send(auto=false){if(finished||saving)return;if(!auto&&saved.filter(x=>Number.isInteger(x)).length<questions.length&&!confirm("কিছু প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?"))return;if(!auto&&!confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা জমা দিতে চান?"))return;saving=true;submit.disabled=true;msg("উত্তর জমা হচ্ছে…");try{const answers=questions.map((_,i)=>Number.isInteger(saved[i])?saved[i]:-1);await updateDoc(ref,{answers,status:"submitted",submittedAt:serverTimestamp(),submittedClientAt:Date.now(),integrity:{tabAwayCount,windowBlurCount,copyAttemptCount,eventCount:integrityEvents.length,events:integrityEvents.slice(0,100),reviewRequired:tabAwayCount>0||copyAttemptCount>0}});localStorage.removeItem(savedKey);finished=true;clearInterval(tick);document.removeEventListener("visibilitychange",visibilityHandler);window.removeEventListener("blur",blurHandler);["copy","cut","contextmenu"].forEach(type=>document.removeEventListener(type,blockedHandler,true));form.remove();timer.remove();msg("আপনার পরীক্ষা সফলভাবে জমা হয়েছে। ফলাফল QCO কর্তৃপক্ষ প্রকাশ করবে।");}catch(e){saving=false;submit.disabled=false;msg("জমা দেওয়া যায়নি: "+e.message,true);}}
   const tick=setInterval(()=>{const left=Math.max(0,deadline-Date.now());timer.textContent="সময় বাকি: "+String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");if(left<=0)send(true)},1000);
   form.addEventListener("submit",e=>{e.preventDefault();send(false);});
  }catch(e){console.error(e);msg(e.message||"পরীক্ষা লোড করা যায়নি।",true);}
