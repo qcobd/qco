@@ -21,8 +21,31 @@ function installExamGuards(){
 }
 (async()=>{
  try{
-  const [u1,u2]=await Promise.all([wait(a1),wait(a2)]),auth=u2?.isAnonymous?a2:(u1?.isAnonymous?a1:a2),user=auth.currentUser||(await signInAnonymously(auth)).user,db=getFirestore(auth.app,"(default)");
-  let participant;if(params.get("guest")==="1"){const guestSnap=await getDoc(doc(db,"olympiadGuestExams",user.uid));if(!guestSnap.exists())throw new Error("Exam entry not found. Please open the Quick Exam Portal and submit your details first.");participant=guestSnap.data();}else{const profile=await getDoc(doc(db,"users",user.uid));if(!profile.exists()||profile.data().accountType!=="science-olympiad-2027")throw new Error("Science Olympiad registration not found in this browser session. Open your Student Dashboard first.");participant=profile.data();}
+  const [u1,u2]=await Promise.all([wait(a1),wait(a2)]);
+  let auth=null,user=null,db=null,participant=null;
+  if(params.get("guest")==="1"){
+   const candidates=[{instance:a2,user:u2},{instance:a1,user:u1}].filter(x=>x.user?.isAnonymous);
+   for(const candidate of candidates){
+    const candidateDb=getFirestore(candidate.instance.app,"(default)");
+    try{
+     const guestSnap=await getDoc(doc(candidateDb,"olympiadGuestExams",candidate.user.uid));
+     if(guestSnap.exists()){auth=candidate.instance;user=candidate.user;db=candidateDb;participant=guestSnap.data();break;}
+    }catch(checkError){console.warn("Could not check guest exam session:",checkError);}
+   }
+   if(!participant)throw new Error("Exam entry not found in this browser session. Please return to the exam entry page and submit your details.");
+  }else{
+   const candidates=[{instance:a2,user:u2},{instance:a1,user:u1}].filter(x=>!!x.user);
+   for(const candidate of candidates){
+    const candidateDb=getFirestore(candidate.instance.app,"(default)");
+    try{
+     const profile=await getDoc(doc(candidateDb,"users",candidate.user.uid));
+     if(profile.exists()&&profile.data().role==="student"&&profile.data().accountType==="science-olympiad-2027"){
+      auth=candidate.instance;user=candidate.user;db=candidateDb;participant=profile.data();break;
+     }
+    }catch(checkError){console.warn("Could not check registered Olympiad session:",checkError);}
+   }
+   if(!participant)throw new Error("Science Olympiad registration not found in this browser session. Open your Student Dashboard first.");
+  }
   if(!quizId)throw new Error("Invalid examination link.");
   const registrationId=String(participant.registrationNumber||participant.studentId||participant.registrationId||"").trim().toUpperCase();
   const earlyAccess=registrationId==="QCO-SO27-314";
